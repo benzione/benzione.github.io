@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#131530">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq4xc21JfkX4LaVIt6CVN2BFJVlWiRsoaX8F8S+YNhI='; style-src 'unsafe-inline'; connect-src https://tmd-paperdesk.pages.dev; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Paper desk · Too Much Data</title>
+<style>:root{--bg:#f4f5f9;--ink:#191d36;--muted:#606980;--line:#e4e7f0;--purple:#6244d9;--green:#037a60;--pink:#b53351;--dark:#171a38;--r:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:.48rem;padding:0;min-height:42px;font-size:.91rem;font-weight:600;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.55;cursor:progress}button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #a7a0ff;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,strong,b{font-weight:650}h1{font-size:clamp(1.7rem,3vw,2.1rem);letter-spacing:-.045em;line-height:1.16}h2{font-size:1.13rem;letter-spacing:-.03em;line-height:1.32}h3{font-size:1rem;letter-spacing:-.014em}p{line-height:1.5;color:var(--muted)}small,.meta{font-size:.84rem;line-height:1.45;color:var(--muted)}strong{letter-spacing:-.015em}.i{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}.wrap{width:min(1184px,92%);margin:auto}.badge{display:flex;align-items:center;gap:11px;font-size:1.18rem;font-weight:710;letter-spacing:-.04em;white-space:nowrap}.badge svg{height:35px;width:35px}
+#gate{display:grid;min-height:100vh;min-height:100svh;padding:28px 16px;place-items:center;background:radial-gradient(ellipse at 77% 10%,#2e2a63,transparent 51%),radial-gradient(ellipse at 0 92%,#192e52,transparent 52%),#11132b;color:white}
+.login{width:min(440px,100%);padding:34px;border:1px solid #ffffff20;border-radius:28px;background:#191c39dc;box-shadow:0 26px 88px #08091f77;overflow:hidden}.login .badge{font-size:1.07rem}.login .badge svg{height:31px;width:31px}.loginArt{margin:30px -34px 28px;line-height:0;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}.loginArt svg{width:100%}.login h1{font-size:2.25rem;letter-spacing:-.05em}.login p{margin:11px 0 25px;color:#c1c6dd}.login button{border-radius:13px;background:white;color:#1c203a;width:100%;font-size:1rem;min-height:52px;gap:11px}.login button:hover{background:#ebeaff}.login small{display:flex;justify-content:center;align-items:center;gap:7px;color:#b6bbd8;margin-top:22px}.login small svg{width:15px}#loginMessage:not(:empty){padding-top:16px;line-height:1.45;color:#e1dbff;font-size:.94rem;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line)}.bar,.actions,.row,.split,.label,.chartTools,.segments,.pill,.legend{display:flex;align-items:center}.bar,.split{justify-content:space-between}.bar{min-height:78px;gap:20px}.actions{gap:8px}nav{display:flex;gap:6px}nav button{color:var(--muted);padding:0 13px;border-radius:10px}nav button[aria-current=page],.segments button[aria-pressed=true]{color:var(--purple);background:#f0edff}.icon{border:1px solid var(--line);height:40px;width:40px;min-height:40px;border-radius:11px;background:white;color:#535c78}.paper,.pill{border-radius:8px;display:inline-flex;align-items:center;font-size:.83rem;font-weight:600;white-space:nowrap;padding:6px 10px;background:#f1eeff;color:#5e42cf;gap:7px}.paper{margin-right:7px}.pill.ok{color:#056953;background:#def6ed}.pill.warn{color:#935309;background:#fff1d4}.dot{height:7px;width:7px;border-radius:50%;background:currentColor}.plus{color:var(--green)}.minus{color:var(--pink)}.quiet{color:var(--muted)}.purple{color:var(--purple)}.right{text-align:right}.row{gap:9px}.wraprow{flex-wrap:wrap}.heading{padding:32px 0 22px;gap:18px}.heading h1{margin-bottom:7px}.heading p{font-size:.93rem}.heading .right{display:grid;justify-items:end;gap:6px}.notice{background:#ffefd0;border:1px solid #f4d69b;color:#734408;padding:15px 19px;border-radius:13px;margin-bottom:16px;font-size:.94rem;line-height:1.5}.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.87fr) minmax(302px,1fr);align-items:stretch}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}.card,.metric{background:white;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 4px #23254303;min-width:0}.card{padding:24px}.metric{padding:19px 22px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}.metric .label,.label{font-weight:530;font-size:.91rem;gap:8px;color:var(--muted)}.metric b{font-size:clamp(1.5rem,2.4vw,1.95rem);line-height:1.22;letter-spacing:-.047em}.metric small{margin-top:auto}.full{grid-column:1/-1}.stack{display:grid;align-content:start;gap:18px;min-width:0}.sub{font-size:.91rem;line-height:1.48;margin-top:6px}.textBtn{color:var(--purple);min-height:34px}.blockHead{margin-bottom:19px;gap:12px}.chartCard{display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 88% -25%,#343661 0,transparent 55%),var(--dark);color:white;border:0;overflow:hidden;box-shadow:0 9px 20px #1516380f}.chartCard .label{color:#c7cbe1;letter-spacing:.01em}.chartCard .meta,.chartCard small{color:#bdc3df}.price{font-size:2rem;line-height:1.2;letter-spacing:-.045em}.chartTools{gap:14px;flex-wrap:wrap;justify-content:space-between}.segments{gap:4px}.segments button{min-width:42px;min-height:36px;font-size:.86rem;color:var(--muted);padding:0 10px;border-radius:9px}.chartCard .segments button{color:#c6cbe7}.chartCard .segments button[aria-pressed=true]{color:white;background:#ffffff20}.change{font-size:.91rem;font-weight:600}.chartCard .plus{color:#71e9cc}.chartCard .minus{color:#ff9cae}.chartBox{position:relative;flex:1;min-height:204px;isolation:isolate;outline-offset:4px;touch-action:pan-y}.chart{width:100%;height:100%;display:block;position:absolute;inset:0;overflow:visible;user-select:none}.tip{position:absolute;z-index:2;top:2px;transform:translateX(-50%);background:#f7f7ff;box-shadow:0 3px 13px #0003;padding:8px 12px;font-size:.83rem;line-height:1.45;border-radius:9px;white-space:nowrap;pointer-events:none;color:#202449}.legend{flex-wrap:wrap;gap:6px 17px;color:#c9cfe8;font-size:.82rem}.legend i{width:12px;height:3px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}.decision{display:flex;flex-direction:column}.big{font-size:1.7rem;letter-spacing:-.05em;margin:16px 0 9px}.decision p{font-size:.96rem;line-height:1.54}.track{height:9px;background:#eaeaf5;border-radius:12px;overflow:hidden;margin:10px 0}.track i{height:100%;display:block;border-radius:12px;background:linear-gradient(90deg,#7660e9,#937cff)}.alloc{padding:22px 0;margin-top:auto}.alloc .split{font-size:.9rem}.alloc .split span{color:var(--muted)}.callout{padding:15px 16px;border-radius:14px;background:#f4f2ff;display:flex;gap:12px;align-items:center}.callout .i{width:22px;height:22px;color:var(--purple)}.callout strong{display:block;margin-top:3px;font-size:.98rem}.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0 16px}.signal{border-radius:14px;border:1px solid var(--line);padding:16px}.signal b{font-size:1.4rem;display:block;margin:7px 0;letter-spacing:-.035em}.signal .pill{font-size:.8rem;background:#f1f2f7;color:#535970;padding:4px 8px}.signal .pill.ok{background:#e0f5ef;color:#056d56}.checks{display:grid;gap:13px;margin-top:19px}.check{display:grid;grid-template-columns:54px 10px 1fr;align-items:center;gap:12px;font-size:.91rem}.check i{width:8px;height:8px;border-radius:50%;background:#ced2e2}.check.next i{box-shadow:0 0 0 4px #f0edff;background:var(--purple)}.check span{color:var(--muted)}.check.next span,.check.next b{color:var(--purple);font-weight:650}.divider{border:0;border-top:1px solid var(--line);margin:18px 0}.note{font-size:.91rem;color:var(--muted);line-height:1.55}.statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.kv{display:flex;justify-content:space-between;gap:12px;line-height:1.48;padding:14px 0;border-bottom:1px solid var(--line);font-size:.94rem}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv strong{text-align:right}.empty{display:flex;min-height:200px;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:24px;gap:10px}.empty p{font-size:.96rem;max-width:460px}.empty .i{width:34px;height:34px;color:var(--purple);margin-bottom:4px}.tableWrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-size:.93rem;white-space:nowrap}th,td{padding:15px 12px;border-bottom:1px solid var(--line)}th{font-size:.85rem;color:var(--muted);font-weight:550;background:#f8f9fc}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}details{border-bottom:1px solid var(--line)}details:last-child{border:none}summary{cursor:pointer;font-weight:600;padding:19px 0;line-height:1.45}details p{font-size:.95rem;padding-bottom:18px;max-width:68ch}footer{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;padding:25px 0 36px;gap:8px;flex-wrap:wrap}#toast:not(:empty){position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#202239;padding:12px 18px;width:max-content;max-width:90vw;font-size:.94rem;color:white;border-radius:14px;z-index:8}.spinning svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(hover:hover){.icon:hover,nav button:hover,.segments button:hover{background:#eeeefe;color:var(--purple)}.chartCard .segments button:hover{background:#ffffff30;color:white}.textBtn:hover{text-decoration:underline}}
+@media(max-width:1000px){nav button{font-size:.875rem;padding:0 8px}.bar{gap:10px}.grid{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:14px}.card{padding:19px}.metric{padding:16px}.signals{gap:8px}.signal{padding:13px}.badge{font-size:1.07rem}.paper{margin:0}.chartBox{min-height:185px}}
+@media(max-width:890px){nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:white;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);border-top:1px solid var(--line);box-shadow:0 -5px 25px #15183307}nav button{flex-direction:column;gap:5px;font-size:.785rem;min-height:52px;padding:5px 2px}nav button .i{width:21px;height:21px}.bar{min-height:66px}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.metrics{grid-template-columns:1fr 1fr;gap:11px}.metric b{font-size:1.55rem}.heading{padding:24px 0 18px}.statusGrid{grid-template-columns:1fr}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.chartBox{height:195px;flex:auto}.decision{grid-row:1}.decision .big{margin:9px 0 6px;font-size:1.48rem}.decision p{font-size:.94rem}.alloc{padding:15px 0}.callout{padding:12px 14px}.metric{padding:14px 15px;gap:5px}.metric .label{font-size:.87rem}.metric small{font-size:.79rem}.metrics{margin-bottom:14px}.heading{align-items:start;gap:8px;position:relative}.heading .right{display:contents}.heading .right .meta{position:absolute;bottom:16px;left:0;font-size:.81rem}.heading{padding-bottom:43px}.heading p{font-size:.88rem}.pill{font-size:.78rem}.card{border-radius:17px;padding:18px}.chartTools{gap:8px}.price{font-size:1.7rem}.segments button{padding:0 10px;min-height:39px}.signals{margin:15px 0}.signal{padding:11px 9px}.signal b{font-size:1.16rem}.signal small,.signal .pill{font-size:.775rem}.blockHead{margin-bottom:12px}.right .pill{padding:5px 8px}.heading h1{font-size:1.58rem}.bar .badge svg{width:31px;height:31px}.bar .badge{gap:8px}.actions{gap:6px}.paper{font-size:.77rem;padding:6px 8px}.icon{width:38px;height:38px;min-height:38px}.wrap{width:calc(100% - 32px)}.smallHide{display:none}.kv{font-size:.9rem}.login{padding:26px}.loginArt{margin:24px -26px}.heading .pill{margin-top:3px}.legend{gap:8px}.chartCard{gap:10px}.activityHead{flex-direction:column;align-items:start}}
+@media(max-width:380px){.wrap{width:calc(100% - 24px)}.paper{display:none}.metric{padding:13px}.metric b{font-size:1.36rem}.card{padding:15px}.signal{padding:10px 7px}.signal b{font-size:1.09rem}.heading h1{font-size:1.38rem}.chartBox{height:170px}.segments button{min-width:38px;padding:0 8px}.signal .pill{padding:4px 5px}.check{gap:8px}.actions{gap:9px}.bar .badge{font-size:1.03rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 36 36"><rect x="0" y="0" width="36" height="36" rx="11" fill="#6950e8"/><path d="M7 21l6-6 5 5 10-10M7 28l6-6 5 5 10-10" stroke="white" stroke-width="3.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+<symbol id="performance" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 4 3 5-8"/></symbol>
+<symbol id="activity" viewBox="0 0 24 24"><path d="M4 12h4l3-8 4 16 3-8h3"/></symbol>
+<symbol id="rules" viewBox="0 0 24 24"><path d="M12 2l9 4v5c0 6-4 9-9 11-5-2-9-5-9-11V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2m0-5v5h-5m5 5a8 8 0 0 1-14 5l-2-2m0 5v-5h5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+</defs></svg>
+<section id="gate">
+<div class="login">
+<div class="badge"><svg><use href="#logo"/></svg>Too Much Data</div>
+<div class="loginArt" aria-hidden="true"><svg viewBox="0 0 380 155" preserveAspectRatio="xMidYMid slice">
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle fill="#ada7ff" opacity=".35" cx="4" cy="4" r=".88"/></pattern>
+<linearGradient id="grad" x2="1" y2=".4"><stop stop-color="#7365fe"/><stop offset=".6" stop-color="#c7baff"/><stop offset="1" stop-color="#8ae6e2"/></linearGradient></defs>
+<rect width="380" height="155" fill="url(#dots)"/><g id="ribbons"></g></svg></div>
+<h1>Paper desk</h1>
+<p>Follow your SPY pilot, see why it traded and compare it with buying and holding.</p>
+<button id="loginBtn" type="button"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+<path fill="#4285f4" d="M22.6 12.2c0-.74-.06-1.43-.19-2.1H12v4.2h5.96a5.1 5.1 0 0 1-2.22 3.35v2.8h3.6c2.1-1.94 3.26-4.79 3.26-8.25z"/><path fill="#34a853" d="M12 23c2.95 0 5.42-.98 7.34-2.55l-3.6-2.8a6.52 6.52 0 0 1-10.05-3.58H2v2.86A11.08 11.08 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.69 14.07A6.95 6.95 0 0 1 5.7 9.9V7.05H2a11.09 11.09 0 0 0 0 9.88z"/><path fill="#ea4335" d="M12 5.33c1.63 0 3.07.56 4.19 1.63l3.15-3.15A10.7 10.7 0 0 0 12 1C7.69 1 3.95 3.46 2 7.05L5.7 9.9A6.65 6.65 0 0 1 12 5.33z"/></svg>Continue with Google</button>
+<div id="loginMessage" role="status"></div>
+<small><svg class="i"><use href="#lock"/></svg> Private access · Read only</small>
+</div>
+</section>
+<div id="desk" hidden>
+<header><div class="wrap bar"><div class="badge"><svg><use href="#logo"/></svg>Paper desk</div>
+<nav id="nav" aria-label="Main"></nav>
+<div class="actions"><span class="paper">Paper only</span><button type="button" class="icon" id="syncBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg class="i"><use href="#sync"/></svg></button><button type="button" class="icon" id="out" title="Sign out" aria-label="Sign out"><svg class="i"><use href="#exit"/></svg></button></div>
+</div></header>
+<main class="wrap" id="content"></main><footer class="wrap"><span>Too Much Data · IBKR paper pilot</span><span>USD · Israel time</span></footer>
+<div id="toast" role="status"></div>
+</div>
+<script>'use strict';
+(()=>{
+const $=id=>document.getElementById(id),api='https://tmd-paperdesk.pages.dev',login='https://3983-176-229-232-145.ngrok-free.app/paper-login', here='https://toomuchdata.io/paper/';
+const key='paper.desk.', get=name=>sessionStorage.getItem(key+name), save=(name,val)=>sessionStorage.setItem(key+name,val),drop=name=>sessionStorage.removeItem(key+name);
+const icon=id=>'<svg aria-hidden="true" class="i"><use href="#'+id+'"/></svg>';
+const esc=v=>String(v??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt=(v,opt={})=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2,...opt}).format(v), num=Number.isFinite;
+const money=v=>num(v)?fmt(v,{style:'currency',currency:'USD'}):'—', sign=v=>v>0?'+':'', gain=v=>num(v)?sign(v)+money(v):'—', pct=v=>num(v)?v.toFixed(2)+'%':'—',tone=v=>v>0?'plus':v<0?'minus':'';
+const day=(v,year=false)=>v?new Date(v+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:year?'numeric':undefined,timeZone:'UTC'}):'—';
+const zoned=(v,opt)=>v?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',...opt}).format(new Date(v)):'—';
+const clock=v=>zoned(v,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}), stamp=v=>v?zoned(v,{day:'numeric',month:'short'})+' · '+clock(v):'—';
+const dateOnly=v=>zoned(v,{month:'2-digit',day:'2-digit',year:'numeric'}).split('/').reverse().join('-');
+const metric=(l,v,n,t='')=>`<div class="metric"><div class="label">${l}</div><b class="${t}">${v}</b><small>${n}</small></div>`;
+const kv=(l,v)=>`<div class="kv"><span>${l}</span><strong>${v}</strong></div>`;
+const panel=(h,body,css='')=>`<section class="card ${css}"><h2>${h}</h2>${body}</section>`;
+const empty=(title,text,id='layers')=>`<div class="empty">${icon(id)}<h3>${title}</h3><p>${text}</p></div>`;
+const segments=(name,values,selected)=>`<div class="segments" role="group" aria-label="${name}">${values.map(x=>`<button data-${name}="${x}" aria-pressed="${selected===x}">${x}</button>`).join('')}</div>`;
+const pages={overview:'Overview',performance:'Performance',activity:'Activity',rules:'Rules'};
+let data=null,page='overview',period='3M',activity='Orders',chartState=null,refreshing=false,lastLoad=0,timeout=0,offline=false,generation=0;
+const svgNS='http://www.w3.org/2000/svg';
+for(let i=0;i<24;i++){
+ const p=document.createElementNS(svgNS,'path');p.setAttribute('d',`M-5 ${93+i*1.7} C75 ${17+i*4} 96 ${146-i*3.3} 171 ${80+i*1.7} S250 ${9+i*2.4} 310 ${57+i*2.2} Q370 ${89+i*2.7} 419 ${2+i*1.5}`);p.setAttribute('stroke','url(#grad)');p.setAttribute('fill','none');p.setAttribute('opacity',.35+.023*i);p.setAttribute('stroke-width','1.25');$('ribbons').append(p);
+}
+const stale=()=>offline||data.health.stale||!!(data.health.fresh_until&&Date.now()>Date.parse(data.health.fresh_until));
+const checked=()=>data.daily?.at(-1);
+function notice(){
+ const st=data.status;
+ if(stale())return '<div class="notice" role="alert"><strong>Check needed.</strong> '+(offline?'Refresh failed. Showing the saved snapshot.':data.health.issues?.length?'The pilot could not verify all records.':'The latest scheduled check is overdue.')+' Positions and activity may have changed. Last upload '+stamp(data.generated_at)+'.</div>';
+ if(st.paused||st.halt)return '<div class="notice">'+(st.halt?'Loss threshold triggered. Further purchases are blocked.':'The pilot is paused. Existing orders may still fill.')+'</div>';
+ return '';
+}
+function heading(){
+ const {status:s,pilot:p}=data, finished=s.state==='completed',armed=s.armed&&!s.paused&&!s.halt&&!finished&&!stale();
+ const label=stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':!armed?'Inactive':s.state==='working_order'?'Order open':'Armed';
+ const title=page==='overview'?'SPY trend ladder':pages[page];
+ return `<div class="split heading"><div><h1>${title}</h1><p>${({overview:'IBKR paper account · Whole shares',performance:'Paper results vs. buying and holding SPY',activity:'Orders, executions and monthly history',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
+ <div class="right"><span class="pill ${armed?'ok':finished?'':'warn'}"><i class="dot"></i>${label}</span><span class="meta">Pilot checked ${stamp(s.checked_at)} Israel</span></div></div>`+notice();
+}
+function positions(){
+ const {status:s,pilot:p,orders,fills,daily}=data,row=checked(),start=!row&&daily&&orders&&orders.length===0&&s.shares===0&&!stale();
+ const value=row?.value??(start?p.capital:null),pnl=num(value)?value-p.capital:null;
+ const executions=fills?.length,count=orders?.length;
+ const label=stale()?'Latest known value':'Pilot value';
+ return '<section class="metrics">'+metric(label,money(value),row?'Close · '+day(row.date):start?'Starting balance':'Awaiting close')
+ +metric('Net gain / loss',gain(pnl),num(pnl)?sign(pnl)+pct(100*pnl/p.capital)+' since start':'Awaiting valuation',tone(pnl))
+ +metric('SPY shares',num(s.shares)?fmt(s.shares):'—',num(s.shares)?s.shares===0?'No SPY position':'At last pilot check':'Position unverified')
+ +metric('Trade fills',stale()&&executions===0?'—':executions??'—',!num(count)||stale()&&count===0?'Activity unverified':count===0?'No orders sent':count+' order'+(count===1?'':'s')+' submitted')+'</section>';
+}
+function assessment(){
+ const {status:s,pilot:p,health:h}=data;
+ const v=checked()?.value??p.capital,target=num(s.target)?s.target*Math.min(v,p.capital):null;
+ const held=s.shares,low=held===0&&target>0&&target<s.close;
+ let t='Waiting for a check',d='A verified reading is needed before the strategy can act.';
+ if(stale()){t='Last known plan';d='The current account state is unverified. Check the pilot status before drawing a conclusion.'}
+ else if(s.paused||s.halt){t=s.halt?'Loss limit triggered':'Orders paused';d=s.halt?'The pilot will seek an exit in the next eligible window. It cannot guarantee an exit price.':'Reconciliation can continue. No new orders will be sent.'}
+ else if(s.state==='completed'){t='Pilot complete';d='The paper trading window has ended.'}
+ else if(['working_order','submitted_pending_reconciliation'].includes(s.state)){t='Order pending';d='An order was sent. The order history updates when IBKR reports a fill or cancellation.'}
+ else if(low){t='Staying in cash';d=`The target is <strong>${money(target)}</strong>. One SPY share cost <strong>${money(s.close)}</strong> at the last close, ${money(s.close-target)} above the target.`}
+ else if(s.qty&&s.limit){t=(s.qty>0?'Buy ':'Sell ')+Math.abs(s.qty)+' SPY';d='Projected day limit of '+money(s.limit)+' per share. A projection does not confirm a fill.'}
+ else if(num(held)){t=held?'Holding '+held+' SPY':'Staying in cash';d=s.reason==='await_month_end'?'No change until the next monthly review.':s.target===0?'None of the three trend periods was positive. The strategy targets cash.':'The latest check produced no new order. The next eligible check will use the verified close.'}
+ return `<section class="card decision"><div class="split"><h2>Trading decision</h2><button class="textBtn" data-page="activity">Activity</button></div>
+ <div class="big">${t}</div><p>${d}</p><div class="alloc"><div class="split"><span>SPY target</span><strong>${num(s.target)?pct(s.target*100):'—'}</strong></div><div class="track"><i style="width:${(s.target||0)*100}%"></i></div>
+ <div class="split"><small>${money(target)} SPY</small><small>${num(target)?money(v-target):'—'} cash</small></div></div>
+ <div class="callout">${icon('clock')}<div><small>Next eligible order check</small><strong>${h.next_window?stamp(h.next_window)+' Israel':'None scheduled'}</strong></div></div></section>`;
+}
+function signal(){
+ const v=data.vote;
+ if(!v)return panel('Trend signal',empty('Signal unavailable','Waiting for a verified month-end close.'));
+ return `<section class="card"><div class="split"><h2>Trend signal</h2><span class="pill">${v.positive} of 3 positive</span></div><p class="sub">SPY total returns through ${day(v.month_end,true)}</p>
+ <div class="signals">${[3,6,12].map(n=>{const val=v.returns_pct[n];return `<div class="signal"><small>${n} months</small><b class="${tone(val)}">${sign(val)+pct(val)}</b><span class="pill ${val>0?'ok':''}">${val>0?'1 vote':'0 votes'}</span></div>`}).join('')}</div>
+ <p class="note">Each positive period adds one third to the target. The next review uses the ${day(v.next_month_end,true)} close.</p></section>`;
+}
+function schedule(){
+ const n=data.health.next_check;
+ return panel('Scheduled checks',`<p class="sub">US trading days · Israel time</p><div class="checks">${[['09:20','Refresh closing data'],['09:45','Verify account and signal'],['16:15','Evaluate paper order'],['17:15','Check fills and fees'],['23:35','Reconcile positions']].map(([time,text])=>`<div class="check ${n&&clock(n)===time?'next':''}"><b>${time}</b><i></i><span>${text}</span></div>`).join('')}</div><hr class="divider"><small>Next pilot check · ${stamp(n)}</small>`);
+}
+function prices(){
+ if(!data.prices?.length)return panel('SPY price',empty('No verified data','Waiting for a market close.'));
+ const end=data.prices.at(-1),cut=new Date(end.date+'T00:00:00Z');cut.setUTCMonth(cut.getUTCMonth()-({'1M':1,'3M':3,'6M':6,'1Y':12})[period]);
+ const points=data.prices.filter(p=>p.date>=cut.toISOString().slice(0,10)),ch=100*(end.close/points[0].close-1);
+ chartState={points,series:[['close','SPY','#ada2ff']],id:'price'};
+ return `<section class="card chartCard"><div class="chartTools"><h2 class="label">SPY closing price</h2>${segments('period',['1M','3M','6M','1Y'],period)}</div>
+ <div class="row wraprow"><strong class="price">${money(end.close)}</strong><span class="change ${tone(ch)}">${sign(ch)+pct(ch)} · ${period}</span></div>
+ <div class="chartBox" tabindex="0" id="plot" role="img" aria-label="SPY closing prices from ${day(points[0].date)} to ${day(end.date)}. Use arrow keys to read values."></div>
+ <div class="split"><small>Close · ${day(end.date,true)}</small><small>Market price only</small></div></section>`;
+}
+function comparison(){
+ const r=checked(),d=data.daily,p=data.pilot;
+ if(!r)return `<div class="grid">${panel('Portfolio comparison',empty(d?'Waiting for the first closing value':'Values unavailable',d?'Both portfolios start with '+money(p.capital)+' on '+day(p.first,true)+'. The first comparison will appear after the next verified close.':'There is no reliable closing history in this snapshot.','performance'))}${risk()}</div>`;
+ chartState={points:d,series:[['value','Pilot','#b3a3ff'],['hold_value','SPY hold','#58ddc3']],id:'returns'};
+ return `<div class="metrics">${metric('Paper pilot',money(r.value),gain(r.pilot_gain_usd)+' net')}${metric('SPY buy & hold',money(r.hold_value),gain(r.hold_gain_usd)+' net')}${metric('Pilot minus hold',gain(r.vs_hold_usd),'Same dates',tone(r.vs_hold_usd))}${metric('Drawdown',money(r.drawdown_usd),'Below closing peak')}</div>
+ <div class="grid"><section class="card chartCard"><div class="split"><h2>Portfolio values</h2><span class="meta">USD</span></div>
+ <div class="legend"><span><i style="background:#b3a3ff"></i>Paper pilot</span><span><i style="background:#58ddc3"></i>SPY buy & hold</span></div><div id="plot" class="chartBox" role="img" tabindex="0" aria-label="Portfolio values. Use arrow keys to read daily balances."></div>
+ <small>${day(d[0].date,true)} – ${day(r.date,true)} · Estimated exit costs included</small></section>${risk()}
+ ${panel('Cash and costs',kv('Cash, including unsettled amounts',money(r.cash))+kv('Dividends accrued',money(r.dividends))+kv('Paper commissions',money(r.fees))+kv('Shares at close',r.shares))}${panel('How to read this',`<p class="sub">Both portfolios start with ${money(p.capital)}. The pilot uses reported paper fills. The comparison simulates buying and holding whole SPY shares with fixed commissions and 0.05% slippage per side.</p>`)}
+ <div class="full">${tableView('Monthly')}</div></div>`;
+}
+function risk(){
+ const r=checked(),loss=data.pilot.loss;
+ return panel('Loss threshold',`<div class="big">${money(loss)}</div><p class="note">A closing loss from the peak at this level blocks further purchases and starts an exit plan.</p>${r?'<div class="track"><i style="width:'+Math.min(100,r.drawdown_usd/loss*100)+'%"></i></div>'+kv('Current decline',money(r.drawdown_usd)):''}<hr class="divider"><p class="note">Gaps and unfilled orders can cause larger losses.</p>`);
+}
+function tableView(view){
+ const opts={
+ Orders:[data.orders,['Date','Side','Shares','Limit','Filled','Status'],r=>[day(r.date,true),r.side,r.qty,money(r.limit),r.filled,r.status],'No orders sent','A check can pass without a trade. Any submitted paper order will appear here, including partial fills and cancellations.'],
+ Fills:[data.fills,['Date','Side','Shares','Fill price','Fee'],r=>[day(r.date,true),r.side,r.qty,money(r.price),money(r.fee)],'No confirmed fills','Only executions confirmed by the paper broker appear here. An order alone is not a trade.'],
+ Monthly:[data.monthly,['Through','Pilot change','Hold change','Difference','Fees','Dividends'],r=>[day(r.last_close,true),gain(r.pilot_change_usd),gain(r.hold_change_usd),gain(r.vs_hold_change_usd),money(r.fees_usd),money(r.dividends_usd)],'No monthly results yet','Monthly results begin with the first verified closing balance. Partial months include only recorded sessions.']};
+ const [rows,heads,cells,title,description]=opts[view],unknown=!rows||(!rows.length&&stale());
+ const body=unknown?empty('History unavailable','A current verified record is needed. Try refreshing later.'):!rows.length?empty(title,description,view==='Fills'?'activity':'layers'):`<div class="tableWrap"><table><thead><tr>${heads.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.slice().reverse().map(r=>'<tr>'+cells(r).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+ return `<section class="card"><div class="split blockHead activityHead"><h2>${page==='activity'?'Trading history':'Monthly changes'}</h2>${page==='activity'?segments('activity',Object.keys(opts),activity):''}</div>${body}</section>`;
+}
+function activityView(){
+ const {status:s,health:h}=data;
+ return `<div class="stack">${tableView(activity)}<div class="grid">${panel('Last verified check',kv('Pilot state',esc(s.state?.replaceAll('_',' ')))+kv('Price through',day(s.through,true))+kv('Last dashboard upload',stamp(data.generated_at))+kv('Current shares',s.shares??'—')+kv('Next eligible check',stamp(h.next_window))+(h.issues.length?kv('Needs review',h.issues.map(x=>esc(x.replaceAll('_',' '))).join(', ')):'')+'<p class="note">The dashboard reads saved results. Refreshing this view does not send an order or contact IBKR.</p>')}${schedule()}</div></div>`;
+}
+function rules(){
+ const p=data.pilot;
+ const questions=[
+ ['When does the pilot trade?','A trading decision is possible only on a US exchange session from 09:10 to just before 09:25 New York time. The Mac is scheduled to check at 16:15 Israel time during this pilot. It never makes up a missed opening.'],
+ ['How are the shares chosen?','Each positive SPY total return over 3, 6 and 12 months contributes one third of the target. At launch and monthly reviews, changes round toward zero whole shares. A full or zero target is checked daily. Buys must fit settled cash and a $2 fee reserve.'],
+ ['What happens after an order?','Regular-hours DAY limit orders can fill in part, fill later, or expire. The buy limit is at most 102% of the prior close. The sell limit is at least 98%. Uncertain order status blocks further submissions until reconciled.'],
+ ['How current is this dashboard?','The Mac normally sends a read-only snapshot every 15 minutes. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. If the Mac sleeps, Cloudflare can still show the previous snapshot. New logins need the Mac online.'],
+ ['What does this measure?','This pilot tests execution in a simulator. Gains are changes in account value, not monthly payouts. The comparison excludes taxes, currency conversion, interest and withdrawals. Two months of paper results cannot establish dependable income.']
+ ];
+ return `<div class="grid"><div class="stack">${panel('How it works',questions.map(([q,a],i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join(''))}${signal()}</div><div class="stack">${panel('Pilot limits',kv('Simulated capital',money(p.capital))+kv('First session',day(p.first,true))+kv('Exit only from',day(p.exit_from,true))+kv('Final session',day(p.last,true))+kv('Maximum shares',p.max_shares)+kv('Live trading','Disabled'))}${risk()}${schedule()}</div></div>`;
+}
+function draw(){
+ const box=$('plot');if(!box||!chartState)return;
+ const {series,points}=chartState, w=box.clientWidth,h=box.clientHeight;
+ if(!w||!h)return;
+ const vals=points.flatMap(p=>series.map(s=>p[s[0]])),min=Math.min(...vals),max=Math.max(...vals),pad=Math.max(1,(max-min)*.13),lo=min-pad,hi=max+pad;
+ const x0=3,x1=w-(max>999?62:49),y1=h-28;
+ const x=i=>points.length===1?(x0+x1)/2:x0+i*(x1-x0)/(points.length-1),y=v=>8+(hi-v)*(y1-10)/(hi-lo);
+ let lines='',plots='',labels='';
+ for(let k=0;k<4;k++){
+  const v=lo+(hi-lo)*k/3,b=y(v);
+  lines+=`<path d="M${x0} ${b}H${x1}" stroke="#ffffff21" stroke-dasharray="3 4"/><text x="${w-1}" y="${b+4}" text-anchor="end">$${fmt(v,{maximumFractionDigits:hi-lo<6?1:0})}</text>`;
+ }
+ const ticks=Math.min(points.length,w<490?3:5);
+ for(let k=0;k<ticks;k++){
+  const i=ticks===1?0:Math.round(k*(points.length-1)/(ticks-1));
+  labels+=`<text x="${x(i)}" y="${h-4}" text-anchor="${ticks===1?'middle':k===0?'start':k===ticks-1?'end':'middle'}">${day(points[i].date)}</text>`;
+ }
+ series.forEach(([key,label,color],j)=>{
+  const last=points.length-1,path=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p[key]).toFixed(2)).join(' ');
+  if(!j&&last)plots+=`<path d="${path} L${x1} ${y1}H${x0}Z" fill="url(#area)"/>`;
+  plots+=`<path d="${path}" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"/><circle cx="${x(last)}" cy="${y(points[last][key])}" r="4.3" fill="${color}" stroke="#171a38" stroke-width="2"/>`;
+ });
+ box.innerHTML=`<svg class="chart" viewBox="0 0 ${w} ${h}" fill="#c0c5df" font-size="12" aria-hidden="true"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#947eff" stop-opacity=".41"/><stop offset="1" stop-color="#947eff" stop-opacity="0"/></linearGradient></defs>${lines+labels+plots}<g id="hoverMark"></g></svg><div id="tip" role="status" class="tip" hidden></div>`;
+ let cursor=points.length-1;
+ function show(i){
+  cursor=Math.min(points.length-1,Math.max(0,i));const a=x(cursor),p=points[cursor];
+  $('hoverMark').innerHTML=`<path d="M${a} 5V${y1}" stroke="#ffffff88" stroke-dasharray="3 3"/>`+series.map(([key,,color])=>`<circle cx="${a}" cy="${y(p[key])}" r="4.5" stroke="white" stroke-width="1.5" fill="${color}"/>`).join('');
+  const tip=$('tip');tip.innerHTML='<strong>'+day(p.date,true)+'</strong><br>'+series.map(([key,label])=>label+' '+money(p[key])).join('<br>');tip.hidden=false;
+  const half=tip.offsetWidth/2;tip.style.left=Math.max(half,Math.min(w-half,a))+'px';
+ }
+ const hide=()=>{$('tip').hidden=true;$('hoverMark').replaceChildren()};
+ box.onpointermove=box.onpointerdown=e=>{const px=e.clientX-box.getBoundingClientRect().left;show(Math.round((px-x0)/(x1-x0)*(points.length-1)))};
+ box.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};box.onblur=hide;
+ box.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(cursor+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Escape')hide()};
+}
+function render(){
+ if(!data)return;
+ chartState=null;
+ $('nav').innerHTML=Object.entries(pages).map(([id,t])=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${icon(id)}${t}</button>`).join('');
+ const screens={overview:()=>positions()+'<div class="grid">'+prices()+assessment()+signal()+schedule()+'</div>',performance:comparison,activity:activityView,rules};
+ $('content').innerHTML=heading()+screens[page]();
+ draw();
+}
+$('desk').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!data)return;
+ if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}
+ else if(b.dataset.period){period=b.dataset.period;render()}
+ else if(b.dataset.activity){activity=b.dataset.activity;render()}
+ else return;
+ if(e.detail===0)document.querySelector('button[data-'+(b.dataset.page?'page="'+page:b.dataset.period?'period="'+period:'activity="'+activity)+'"]')?.focus({preventScroll:true});
+});
+window.addEventListener('resize',()=>requestAnimationFrame(draw));
+function toast(text){clearTimeout(timeout);$('toast').textContent=text;timeout=setTimeout(()=>{$('toast').textContent=''},3400)}
+function gate(msg=''){
+ generation++;data=chartState=null;offline=false;page='overview';$('desk').hidden=true;$('content').replaceChildren();$('gate').hidden=false;$('loginBtn').disabled=false;$('loginMessage').textContent=msg;
+}
+function b64(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+async function challenge(verifier){return b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))}
+$('loginBtn').onclick=async()=>{
+ try{
+  $('loginBtn').disabled=true;
+  if(location.origin!=='https://toomuchdata.io'||location.pathname!=='/paper/'||window.self!==window.top)throw Error();
+  const v=b64(crypto.getRandomValues(new Uint8Array(32)));save('verifier',v);
+  location.assign(login+'?s='+await challenge(v));
+ }catch{gate('Open '+here+' in Safari or Chrome and allow session storage to sign in.')}
+};
+async function request(path,options={}){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+ try{
+  const res=await fetch(api+path,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+  if(!res.ok){const e=Error();e.status=res.status;throw e}
+  return await res.json();
+ }finally{clearTimeout(timer)}
+}
+async function refresh(manual=false){
+ if(refreshing)return;
+ const token=get('session');if(!token){gate();return}
+ const before=generation;refreshing=true;
+ $('syncBtn').disabled=true;$('syncBtn').classList.add('spinning');
+ try{
+  const next=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
+  if(before!==generation)return;
+  if(next.version!==1||next.status?.live_orders_allowed!==false)throw Error();
+  data=next;offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
+  if(manual)toast('Latest snapshot · '+stamp(data.generated_at));
+ }catch(e){
+  if(before!==generation)return;
+  if(e.status===401||e.status===403){drop('session');gate('Your session ended. Please sign in again.')}
+  else if(data){offline=true;render();toast('Unable to refresh. Showing the last snapshot.')}
+  else{gate('The latest snapshot is unavailable. Check your connection and try again.')}
+ }finally{refreshing=false;$('syncBtn').disabled=false;$('syncBtn').classList.remove('spinning')}
+}
+$('syncBtn').onclick=()=>refresh(true);
+$('out').onclick=async()=>{
+ const token=get('session');drop('session');drop('verifier');gate('Signed out of Paper desk. Google may remember this browser.');
+ if(token)try{await request('/logout',{method:'POST',headers:{Authorization:'Bearer '+token}})}catch{if(!data)$('loginMessage').textContent='Signed out on this device. The remote session will expire automatically.'}
+};
+async function start(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ if(self!==top){gate('Open the dashboard directly in your browser.');return}
+ try{
+  if(params.has('code')){
+   const v=get('verifier');drop('verifier');
+   if(!v||params.get('api')!==api||params.get('s')!==await challenge(v))throw Error();
+   $('loginBtn').disabled=true;$('loginMessage').textContent='Verifying your session…';
+   const {token}=await request('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:params.get('code'),verifier:v})});
+   if(!/^s1\.\d{10}\.[\w-]{32}\.[\w-]{43}$/.test(token))throw Error();
+   save('session',token);
+  }
+  if(get('session'))await refresh();
+ }catch{gate('Sign-in could not be verified. Please start again in this browser.')}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted){gate();start()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-lastLoad>60000)refresh()});
+setInterval(()=>{if(!document.hidden&&data&&Date.now()-lastLoad>240000)refresh()},60000);
+start();
+})();
+</script>
+</body>
+</html>
