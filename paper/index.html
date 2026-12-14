@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#131530">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq4xc21JfkX4LaVIt6CVN2BFJVlWiRsoaX8F8S+YNhI='; style-src 'unsafe-inline'; connect-src https://tmd-paperdesk.pages.dev; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-catAMCmQHjyUvhOLc9R7+gOwPkJ2mH+EJWXqfZhwGRk=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{--bg:#f4f5f9;--ink:#191d36;--muted:#606980;--line:#e4e7f0;--purple:#6244d9;--green:#037a60;--pink:#b53351;--dark:#171a38;--r:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:.48rem;padding:0;min-height:42px;font-size:.91rem;font-weight:600;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.55;cursor:progress}button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #a7a0ff;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,strong,b{font-weight:650}h1{font-size:clamp(1.7rem,3vw,2.1rem);letter-spacing:-.045em;line-height:1.16}h2{font-size:1.13rem;letter-spacing:-.03em;line-height:1.32}h3{font-size:1rem;letter-spacing:-.014em}p{line-height:1.5;color:var(--muted)}small,.meta{font-size:.84rem;line-height:1.45;color:var(--muted)}strong{letter-spacing:-.015em}.i{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}.wrap{width:min(1184px,92%);margin:auto}.badge{display:flex;align-items:center;gap:11px;font-size:1.18rem;font-weight:710;letter-spacing:-.04em;white-space:nowrap}.badge svg{height:35px;width:35px}
 #gate{display:grid;min-height:100vh;min-height:100svh;padding:28px 16px;place-items:center;background:radial-gradient(ellipse at 77% 10%,#2e2a63,transparent 51%),radial-gradient(ellipse at 0 92%,#192e52,transparent 52%),#11132b;color:white}
-.login{width:min(440px,100%);padding:34px;border:1px solid #ffffff20;border-radius:28px;background:#191c39dc;box-shadow:0 26px 88px #08091f77;overflow:hidden}.login .badge{font-size:1.07rem}.login .badge svg{height:31px;width:31px}.loginArt{margin:30px -34px 28px;line-height:0;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}.loginArt svg{width:100%}.login h1{font-size:2.25rem;letter-spacing:-.05em}.login p{margin:11px 0 25px;color:#c1c6dd}.login button{border-radius:13px;background:white;color:#1c203a;width:100%;font-size:1rem;min-height:52px;gap:11px}.login button:hover{background:#ebeaff}.login small{display:flex;justify-content:center;align-items:center;gap:7px;color:#b6bbd8;margin-top:22px}.login small svg{width:15px}#loginMessage:not(:empty){padding-top:16px;line-height:1.45;color:#e1dbff;font-size:.94rem;overflow-wrap:anywhere}
+.login{width:min(440px,100%);padding:34px;border:1px solid #ffffff20;border-radius:28px;background:#191c39dc;box-shadow:0 26px 88px #08091f77;overflow:hidden}.login .badge{font-size:1.07rem}.login .badge svg{height:31px;width:31px}.loginArt{margin:30px -34px 28px;line-height:0;mask-image:linear-gradient(90deg,transparent,#000 20% 80%,transparent)}.loginArt svg{width:100%}.login h1{font-size:2.25rem;letter-spacing:-.05em}.login p{margin:11px 0 25px;color:#c1c6dd}#loginBtn{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%}#retryLogin{margin-top:16px;border-radius:13px;background:white;color:#1c203a;width:100%;font-size:1rem;min-height:52px;gap:11px}#retryLogin:hover{background:#ebeaff}.login small{display:flex;justify-content:center;align-items:center;gap:7px;color:#b6bbd8;margin-top:22px}.login small svg{width:15px}#loginMessage:not(:empty){padding-top:16px;line-height:1.45;color:#e1dbff;font-size:.94rem;overflow-wrap:anywhere}
 header{background:white;border-bottom:1px solid var(--line)}.bar,.actions,.row,.split,.label,.chartTools,.segments,.pill,.legend{display:flex;align-items:center}.bar,.split{justify-content:space-between}.bar{min-height:78px;gap:20px}.actions{gap:8px}nav{display:flex;gap:6px}nav button{color:var(--muted);padding:0 13px;border-radius:10px}nav button[aria-current=page],.segments button[aria-pressed=true]{color:var(--purple);background:#f0edff}.icon{border:1px solid var(--line);height:40px;width:40px;min-height:40px;border-radius:11px;background:white;color:#535c78}.paper,.pill{border-radius:8px;display:inline-flex;align-items:center;font-size:.83rem;font-weight:600;white-space:nowrap;padding:6px 10px;background:#f1eeff;color:#5e42cf;gap:7px}.paper{margin-right:7px}.pill.ok{color:#056953;background:#def6ed}.pill.warn{color:#935309;background:#fff1d4}.dot{height:7px;width:7px;border-radius:50%;background:currentColor}.plus{color:var(--green)}.minus{color:var(--pink)}.quiet{color:var(--muted)}.purple{color:var(--purple)}.right{text-align:right}.row{gap:9px}.wraprow{flex-wrap:wrap}.heading{padding:32px 0 22px;gap:18px}.heading h1{margin-bottom:7px}.heading p{font-size:.93rem}.heading .right{display:grid;justify-items:end;gap:6px}.notice{background:#ffefd0;border:1px solid #f4d69b;color:#734408;padding:15px 19px;border-radius:13px;margin-bottom:16px;font-size:.94rem;line-height:1.5}.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.87fr) minmax(302px,1fr);align-items:stretch}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}.card,.metric{background:white;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 4px #23254303;min-width:0}.card{padding:24px}.metric{padding:19px 22px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}.metric .label,.label{font-weight:530;font-size:.91rem;gap:8px;color:var(--muted)}.metric b{font-size:clamp(1.5rem,2.4vw,1.95rem);line-height:1.22;letter-spacing:-.047em}.metric small{margin-top:auto}.full{grid-column:1/-1}.stack{display:grid;align-content:start;gap:18px;min-width:0}.sub{font-size:.91rem;line-height:1.48;margin-top:6px}.textBtn{color:var(--purple);min-height:34px}.blockHead{margin-bottom:19px;gap:12px}.chartCard{display:flex;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 88% -25%,#343661 0,transparent 55%),var(--dark);color:white;border:0;overflow:hidden;box-shadow:0 9px 20px #1516380f}.chartCard .label{color:#c7cbe1;letter-spacing:.01em}.chartCard .meta,.chartCard small{color:#bdc3df}.price{font-size:2rem;line-height:1.2;letter-spacing:-.045em}.chartTools{gap:14px;flex-wrap:wrap;justify-content:space-between}.segments{gap:4px}.segments button{min-width:42px;min-height:36px;font-size:.86rem;color:var(--muted);padding:0 10px;border-radius:9px}.chartCard .segments button{color:#c6cbe7}.chartCard .segments button[aria-pressed=true]{color:white;background:#ffffff20}.change{font-size:.91rem;font-weight:600}.chartCard .plus{color:#71e9cc}.chartCard .minus{color:#ff9cae}.chartBox{position:relative;flex:1;min-height:204px;isolation:isolate;outline-offset:4px;touch-action:pan-y}.chart{width:100%;height:100%;display:block;position:absolute;inset:0;overflow:visible;user-select:none}.tip{position:absolute;z-index:2;top:2px;transform:translateX(-50%);background:#f7f7ff;box-shadow:0 3px 13px #0003;padding:8px 12px;font-size:.83rem;line-height:1.45;border-radius:9px;white-space:nowrap;pointer-events:none;color:#202449}.legend{flex-wrap:wrap;gap:6px 17px;color:#c9cfe8;font-size:.82rem}.legend i{width:12px;height:3px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}.decision{display:flex;flex-direction:column}.big{font-size:1.7rem;letter-spacing:-.05em;margin:16px 0 9px}.decision p{font-size:.96rem;line-height:1.54}.track{height:9px;background:#eaeaf5;border-radius:12px;overflow:hidden;margin:10px 0}.track i{height:100%;display:block;border-radius:12px;background:linear-gradient(90deg,#7660e9,#937cff)}.alloc{padding:22px 0;margin-top:auto}.alloc .split{font-size:.9rem}.alloc .split span{color:var(--muted)}.callout{padding:15px 16px;border-radius:14px;background:#f4f2ff;display:flex;gap:12px;align-items:center}.callout .i{width:22px;height:22px;color:var(--purple)}.callout strong{display:block;margin-top:3px;font-size:.98rem}.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0 16px}.signal{border-radius:14px;border:1px solid var(--line);padding:16px}.signal b{font-size:1.4rem;display:block;margin:7px 0;letter-spacing:-.035em}.signal .pill{font-size:.8rem;background:#f1f2f7;color:#535970;padding:4px 8px}.signal .pill.ok{background:#e0f5ef;color:#056d56}.checks{display:grid;gap:13px;margin-top:19px}.check{display:grid;grid-template-columns:54px 10px 1fr;align-items:center;gap:12px;font-size:.91rem}.check i{width:8px;height:8px;border-radius:50%;background:#ced2e2}.check.next i{box-shadow:0 0 0 4px #f0edff;background:var(--purple)}.check span{color:var(--muted)}.check.next span,.check.next b{color:var(--purple);font-weight:650}.divider{border:0;border-top:1px solid var(--line);margin:18px 0}.note{font-size:.91rem;color:var(--muted);line-height:1.55}.statusGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}.kv{display:flex;justify-content:space-between;gap:12px;line-height:1.48;padding:14px 0;border-bottom:1px solid var(--line);font-size:.94rem}.kv:last-child{border:0}.kv span{color:var(--muted)}.kv strong{text-align:right}.empty{display:flex;min-height:200px;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:24px;gap:10px}.empty p{font-size:.96rem;max-width:460px}.empty .i{width:34px;height:34px;color:var(--purple);margin-bottom:4px}.tableWrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-size:.93rem;white-space:nowrap}th,td{padding:15px 12px;border-bottom:1px solid var(--line)}th{font-size:.85rem;color:var(--muted);font-weight:550;background:#f8f9fc}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}details{border-bottom:1px solid var(--line)}details:last-child{border:none}summary{cursor:pointer;font-weight:600;padding:19px 0;line-height:1.45}details p{font-size:.95rem;padding-bottom:18px;max-width:68ch}footer{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;padding:25px 0 36px;gap:8px;flex-wrap:wrap}#toast:not(:empty){position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#202239;padding:12px 18px;width:max-content;max-width:90vw;font-size:.94rem;color:white;border-radius:14px;z-index:8}.spinning svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(hover:hover){.icon:hover,nav button:hover,.segments button:hover{background:#eeeefe;color:var(--purple)}.chartCard .segments button:hover{background:#ffffff30;color:white}.textBtn:hover{text-decoration:underline}}
 @media(max-width:1000px){nav button{font-size:.875rem;padding:0 8px}.bar{gap:10px}.grid{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:14px}.card{padding:19px}.metric{padding:16px}.signals{gap:8px}.signal{padding:13px}.badge{font-size:1.07rem}.paper{margin:0}.chartBox{min-height:185px}}
 @media(max-width:890px){nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:white;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);border-top:1px solid var(--line);box-shadow:0 -5px 25px #15183307}nav button{flex-direction:column;gap:5px;font-size:.785rem;min-height:52px;padding:5px 2px}nav button .i{width:21px;height:21px}.bar{min-height:66px}footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.metrics{grid-template-columns:1fr 1fr;gap:11px}.metric b{font-size:1.55rem}.heading{padding:24px 0 18px}.statusGrid{grid-template-columns:1fr}}
@@ -42,9 +42,10 @@ header{background:white;border-bottom:1px solid var(--line)}.bar,.actions,.row,.
 <rect width="380" height="155" fill="url(#dots)"/><g id="ribbons"></g></svg></div>
 <h1>Paper desk</h1>
 <p>Follow your SPY pilot, see why it traded and compare it with buying and holding.</p>
-<button id="loginBtn" type="button"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-<path fill="#4285f4" d="M22.6 12.2c0-.74-.06-1.43-.19-2.1H12v4.2h5.96a5.1 5.1 0 0 1-2.22 3.35v2.8h3.6c2.1-1.94 3.26-4.79 3.26-8.25z"/><path fill="#34a853" d="M12 23c2.95 0 5.42-.98 7.34-2.55l-3.6-2.8a6.52 6.52 0 0 1-10.05-3.58H2v2.86A11.08 11.08 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.69 14.07A6.95 6.95 0 0 1 5.7 9.9V7.05H2a11.09 11.09 0 0 0 0 9.88z"/><path fill="#ea4335" d="M12 5.33c1.63 0 3.07.56 4.19 1.63l3.15-3.15A10.7 10.7 0 0 0 12 1C7.69 1 3.95 3.46 2 7.05L5.7 9.9A6.65 6.65 0 0 1 12 5.33z"/></svg>Continue with Google</button>
-<div id="loginMessage" role="status"></div>
+<div id="loginBtn" hidden></div>
+<div id="loginMessage" role="status">Preparing secure sign-in…</div>
+<button id="retryLogin" type="button" hidden>Reload sign-in</button>
+<noscript>Enable JavaScript to sign in with Google.</noscript>
 <small><svg class="i"><use href="#lock"/></svg> Private access · Read only</small>
 </div>
 </section>
@@ -58,7 +59,7 @@ header{background:white;border-bottom:1px solid var(--line)}.bar,.actions,.row,.
 </div>
 <script>'use strict';
 (()=>{
-const $=id=>document.getElementById(id),api='https://tmd-paperdesk.pages.dev',login='https://3983-176-229-232-145.ngrok-free.app/paper-login', here='https://toomuchdata.io/paper/';
+const $=id=>document.getElementById(id),api='https://tmd-paperdesk.pages.dev';
 const key='paper.desk.', get=name=>sessionStorage.getItem(key+name), save=(name,val)=>sessionStorage.setItem(key+name,val),drop=name=>sessionStorage.removeItem(key+name);
 const icon=id=>'<svg aria-hidden="true" class="i"><use href="#'+id+'"/></svg>';
 const esc=v=>String(v??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -176,7 +177,7 @@ function rules(){
  ['When does the pilot trade?','A trading decision is possible only on a US exchange session from 09:10 to just before 09:25 New York time. The Mac is scheduled to check at 16:15 Israel time during this pilot. It never makes up a missed opening.'],
  ['How are the shares chosen?','Each positive SPY total return over 3, 6 and 12 months contributes one third of the target. At launch and monthly reviews, changes round toward zero whole shares. A full or zero target is checked daily. Buys must fit settled cash and a $2 fee reserve.'],
  ['What happens after an order?','Regular-hours DAY limit orders can fill in part, fill later, or expire. The buy limit is at most 102% of the prior close. The sell limit is at least 98%. Uncertain order status blocks further submissions until reconciled.'],
- ['How current is this dashboard?','The Mac normally sends a read-only snapshot every 15 minutes. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. If the Mac sleeps, Cloudflare can still show the previous snapshot. New logins need the Mac online.'],
+ ['How current is this dashboard?','The Mac normally sends a read-only snapshot every 15 minutes. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. Google sign-in and the last Cloudflare snapshot remain available while the Mac sleeps. New checks and fresh data require the Mac to be online.'],
  ['What does this measure?','This pilot tests execution in a simulator. Gains are changes in account value, not monthly payouts. The comparison excludes taxes, currency conversion, interest and withdrawals. Two months of paper results cannot establish dependable income.']
  ];
  return `<div class="grid"><div class="stack">${panel('How it works',questions.map(([q,a],i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join(''))}${signal()}</div><div class="stack">${panel('Pilot limits',kv('Simulated capital',money(p.capital))+kv('First session',day(p.first,true))+kv('Exit only from',day(p.exit_from,true))+kv('Final session',day(p.last,true))+kv('Maximum shares',p.max_shares)+kv('Live trading','Disabled'))}${risk()}${schedule()}</div></div>`;
@@ -234,19 +235,108 @@ $('desk').addEventListener('click',e=>{
 });
 window.addEventListener('resize',()=>requestAnimationFrame(draw));
 function toast(text){clearTimeout(timeout);$('toast').textContent=text;timeout=setTimeout(()=>{$('toast').textContent=''},3400)}
-function gate(msg=''){
- generation++;data=chartState=null;offline=false;page='overview';$('desk').hidden=true;$('content').replaceChildren();$('gate').hidden=false;$('loginBtn').disabled=false;$('loginMessage').textContent=msg;
+// The consent page holds the proof verifier only in this closure. After a
+// successful login, reload before reading any private data so the authenticated
+// page never needs to load the third-party Google sign-in script.
+const mount=$('loginBtn'), retry=$('retryLogin'), message=$('loginMessage');
+let loginStarted=false;
+function gate(msg='',canReload=false){
+ generation++;
+ data=chartState=null;
+ offline=false;
+ page='overview';
+ $('desk').hidden=true;
+ $('content').replaceChildren();
+ $('nav').replaceChildren();
+ $('toast').textContent='';
+ $('gate').hidden=false;
+ mount.hidden=true;
+ mount.replaceChildren();
+ message.textContent=msg;
+ retry.hidden=!canReload;
 }
+retry.onclick=()=>location.reload();
 function b64(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
 async function challenge(verifier){return b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))}
-$('loginBtn').onclick=async()=>{
+function loadGoogle(){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  const timeout=setTimeout(()=>reject(Error()),15000);
+  script.src='https://accounts.google.com/gsi/client';
+  script.async=true;
+  script.referrerPolicy='strict-origin-when-cross-origin';
+  script.onload=()=>{clearTimeout(timeout);resolve(window.google?.accounts?.id)};
+  script.onerror=()=>{clearTimeout(timeout);reject(Error())};
+  document.head.append(script);
+ });
+}
+function post(path,body){
+ return request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+}
+async function signIn(explanation=''){
+ if(loginStarted){gate('Reload to start a new sign-in.',true);return}
+ loginStarted=true;
+ gate(explanation||'Preparing secure sign-in…');
+ const initial=generation,started=Date.now();
+ let used=false;
+ const expired=()=>Date.now()-started>=600000;
+ const expire=()=>{
+  if(used||generation!==initial)return;
+  used=true;
+  gate('This sign-in expired. Reload to continue with Google.',true);
+ };
+ const expiry=setTimeout(expire,600000);
  try{
-  $('loginBtn').disabled=true;
-  if(location.origin!=='https://toomuchdata.io'||location.pathname!=='/paper/'||window.self!==window.top)throw Error();
-  const v=b64(crypto.getRandomValues(new Uint8Array(32)));save('verifier',v);
-  location.assign(login+'?s='+await challenge(v));
- }catch{gate('Open '+here+' in Safari or Chrome and allow session storage to sign in.')}
-};
+  const verifier=b64(crypto.getRandomValues(new Uint8Array(32)));
+  const proof=await challenge(verifier);
+  const {client_id,nonce}=await post('/google/challenge',{proof});
+  if(typeof client_id!=='string'||!/^[a-zA-Z0-9_-]{3,256}\.apps\.googleusercontent\.com$/.test(client_id)||
+     typeof nonce!=='string'||nonce.length<16||nonce.length>2048)throw Error();
+  const googleID=await loadGoogle();
+  if(used||generation!==initial)return;
+  const callback=async response=>{
+   if(used||generation!==initial)return;
+   if(expired()){expire();return}
+   used=true;
+   clearTimeout(expiry);
+   mount.hidden=true;
+   message.textContent='Verifying your Google account…';
+   try{
+    const credential=response?.credential;
+    if(typeof credential!=='string'||!credential)throw Error();
+    const {token}=await post('/google/session',{credential,verifier});
+    if(generation!==initial)return;
+    if(!/^s1\.\d{10}\.[\w-]{32}\.[\w-]{43}$/.test(token))throw Error();
+    save('session',token);
+    location.reload();
+   }catch(error){
+    if(generation!==initial)return;
+    gate(error.status===403?'Use the Google account authorized for this dashboard.':
+         'Google sign-in could not be verified. Please reload and try again.',true);
+   }
+  };
+  googleID.initialize({
+   client_id,nonce,callback,ux_mode:'popup',auto_select:false,
+   use_fedcm_for_button:true,button_auto_select:false
+  });
+  message.textContent=explanation;
+  mount.hidden=false;
+  googleID.renderButton(mount,{
+   type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',
+   width:Math.min(400,Math.floor(mount.clientWidth))
+  });
+  // Help browsers that load the library but block its sign-in iframe.
+  setTimeout(()=>{
+   if(!used&&generation===initial&&!mount.querySelector('iframe')){
+    message.textContent='If the sign-in button is missing, open this page in Safari or Chrome and allow Google sign-in.';
+    retry.hidden=false;
+   }
+  },10000);
+ }catch{
+  clearTimeout(expiry);
+  if(generation===initial)gate('Google sign-in is unavailable. Open this page in Safari or Chrome and try again.',true);
+ }
+}
 async function request(path,options={}){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
  try{
@@ -257,7 +347,7 @@ async function request(path,options={}){
 }
 async function refresh(manual=false){
  if(refreshing)return;
- const token=get('session');if(!token){gate();return}
+ const token=get('session');if(!token){await signIn();return}
  const before=generation;refreshing=true;
  $('syncBtn').disabled=true;$('syncBtn').classList.add('spinning');
  try{
@@ -268,33 +358,44 @@ async function refresh(manual=false){
   if(manual)toast('Latest snapshot · '+stamp(data.generated_at));
  }catch(e){
   if(before!==generation)return;
-  if(e.status===401||e.status===403){drop('session');gate('Your session ended. Please sign in again.')}
+  if(e.status===401||e.status===403){drop('session');await signIn('Your session ended. Please sign in again.')}
   else if(data){offline=true;render();toast('Unable to refresh. Showing the last snapshot.')}
-  else{gate('The latest snapshot is unavailable. Check your connection and try again.')}
+  else{gate('The latest snapshot is unavailable. Check your connection and reload.',true)}
  }finally{refreshing=false;$('syncBtn').disabled=false;$('syncBtn').classList.remove('spinning')}
 }
 $('syncBtn').onclick=()=>refresh(true);
 $('out').onclick=async()=>{
- const token=get('session');drop('session');drop('verifier');gate('Signed out of Paper desk. Google may remember this browser.');
- if(token)try{await request('/logout',{method:'POST',headers:{Authorization:'Bearer '+token}})}catch{if(!data)$('loginMessage').textContent='Signed out on this device. The remote session will expire automatically.'}
+ const token=get('session');
+ drop('session');
+ gate('Signing out…');
+ let note='Signed out of Paper desk. Google may remember this browser.';
+ if(token)try{
+  await request('/logout',{method:'POST',headers:{Authorization:'Bearer '+token}});
+ }catch{
+  note='Signed out in this tab. Remote sign-out could not be confirmed.';
+ }
+ save('notice',note);
+ location.reload();
 };
 async function start(){
- const params=new URLSearchParams(location.hash.slice(1));
- if(location.hash)history.replaceState(null,'',location.pathname);
- if(self!==top){gate('Open the dashboard directly in your browser.');return}
+ if(self!==top||location.origin!=='https://toomuchdata.io'||!['/paper/','/paper/google/'].includes(location.pathname)){
+  gate('Open https://toomuchdata.io/paper/ directly in Safari or Chrome.');
+  return;
+ }
  try{
-  if(params.has('code')){
-   const v=get('verifier');drop('verifier');
-   if(!v||params.get('api')!==api||params.get('s')!==await challenge(v))throw Error();
-   $('loginBtn').disabled=true;$('loginMessage').textContent='Verifying your session…';
-   const {token}=await request('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:params.get('code'),verifier:v})});
-   if(!/^s1\.\d{10}\.[\w-]{32}\.[\w-]{43}$/.test(token))throw Error();
-   save('session',token);
-  }
+  if(location.hash||location.search)history.replaceState(null,'',location.pathname);
+  // Remove any proof left by a page opened before the login migration.
+  drop('verifier');
+  const note=get('notice');
+  drop('notice');
   if(get('session'))await refresh();
- }catch{gate('Sign-in could not be verified. Please start again in this browser.')}
+  else await signIn(note||'');
+ }catch{
+  gate('Allow session storage in Safari or Chrome, then reload to sign in.',true);
+ }
 }
-window.addEventListener('pageshow',e=>{if(e.persisted){gate();start()}});
+window.addEventListener('pagehide',e=>{if(e.persisted)gate()});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-lastLoad>60000)refresh()});
 setInterval(()=>{if(!document.hidden&&data&&Date.now()-lastLoad>240000)refresh()},60000);
 start();
