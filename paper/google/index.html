@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+w2rNCTxaoC8OYbtMqc5fTa9lP94SaG89Q6M2tuXaug=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-So+P69ytsI0RCl3iRzISWVUZS42UbpBKLmnPxRXYwkc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{
  color-scheme:light;
@@ -304,6 +304,43 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media(max-width:760px){
  .priceDelay + .grid .decision.pending{grid-row:auto}
 }
+
+/* Account balances belong to the dated Gateway read, separate from the pilot. */
+.broker{margin-top:24px;padding:20px 24px}
+.brokerTitle{gap:6px 12px;flex-wrap:wrap}
+.brokerTime,.brokerNote{display:block;margin-top:5px}
+.brokerTime time{display:inline-block}
+.brokerStats{display:grid;grid-template-columns:1.4fr 1fr;align-items:start;gap:12px 20px;margin:16px 0 12px}
+.broker dl{display:grid;margin:0;gap:10px;min-width:0}
+.brokerBalances{grid-template-columns:repeat(2,minmax(0,1fr))}
+.brokerCounts{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:20px;border-left:1px solid var(--line)}
+.broker dt{color:var(--muted);font-size:.9rem;line-height:1.35}
+.broker dd{font-size:1.45rem;font-weight:650;letter-spacing:-.035em;line-height:1.28;margin:4px 0 0;overflow-wrap:anywhere}
+.brokerBalances>div{container-type:inline-size}
+.brokerBalances dd{font-size:clamp(1rem,13cqi,1.65rem)}
+.brokerNote{font-size:.83rem}
+.broker details{margin-top:8px;border-bottom:0;border-top:1px solid var(--line)}
+.broker summary{padding:12px 0 6px;font-size:.93rem;min-height:44px}
+.broker ul{list-style:none;margin:0;padding:0}
+.broker li{display:flex;gap:6px 15px;flex-wrap:wrap;justify-content:space-between;overflow-wrap:anywhere;padding:5px 0;font-size:.94rem}
+.broker li span{color:var(--muted)}
+@media(max-width:900px){
+ .broker{margin-top:16px;padding:16px 18px}
+ .brokerStats{grid-template-columns:minmax(0,1fr);margin:12px 0 8px}
+ .brokerCounts{padding:10px 0 0;border-left:none;border-top:1px solid var(--line)}
+ .brokerCounts dd{font-size:1.2rem}
+ .broker dt{font-size:.84rem}
+ .broker+.heading{padding-top:17px}
+}
+@media(max-width:440px){
+ .broker{margin-top:12px;padding:13px 15px}
+ .broker h2{font-size:1.04rem}
+ .brokerTime,.brokerNote{font-size:.8rem}
+ .broker dl{gap:6px}
+ .broker dt{font-size:.8rem}
+ .broker dd{margin-top:2px}
+ .brokerCounts dd{font-size:1.1rem}
+}
 </style>
 </head>
 <body>
@@ -429,16 +466,59 @@ function verifiedClose(){
     prices.some(p=>!p||!dateOK(p.date)||p.date>m.previous_date))return null;
  return m;
 }
+// Keep this single Gateway read out of the pilot's ledger, price series and statistics.
+let broker=null;
+const savedAfter=15*60*1000,hideAfter=24*60*60*1000;
+function brokerRead(b,now){
+ const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+ const symbol=s=>typeof s==='string'&&/^[A-Z][A-Z0-9. -]{0,15}$/.test(s);
+ if(!exact(b,['as_of','currency','net_liquidation','cash','positions','fills','open_orders'])||
+    b.currency!=='USD'||!num(b.net_liquidation)||!num(b.cash)||!Number.isSafeInteger(b.open_orders)||b.open_orders<0||
+    typeof b.as_of!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(b.as_of))return null;
+ const at=Date.parse(b.as_of);
+ if(!num(at)||new Date(at).toISOString()!==b.as_of.replace('Z','.000Z')||at>now||now-at>=hideAfter)return null;
+ if(!Array.isArray(b.positions)||!b.positions.every(r=>exact(r,['symbol','quantity'])&&symbol(r.symbol)&&num(r.quantity)&&r.quantity!==0)||
+    !Array.isArray(b.fills)||!b.fills.every(r=>exact(r,['symbol','side','quantity','price'])&&symbol(r.symbol)&&
+      ['BUY','SELL'].includes(r.side)&&num(r.quantity)&&r.quantity>0&&num(r.price)&&r.price>0))return null;
+ return {item:b,at};
+}
+function brokerPanel(){
+ if(!broker)return '';
+ const {item:b,at}=broker,age=Date.now()-at;
+ if(age<0||age>=hideAfter){broker=null;return ''}
+ const saved=offline||age>=savedAfter;
+ const when=zoned(b.as_of,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const figure=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
+ const units=n=>Math.abs(n)<1e-8?String(n):fmt(n,{maximumFractionDigits:20});
+ const executionPrice=n=>n<1e-8?'$'+String(n):fmt(n,{style:'currency',currency:'USD',maximumFractionDigits:20});
+ const rows=(title,list,detail)=>list.length?`<details ${list.length<=3?'open':''}><summary>${title} (${list.length})</summary><ul>${list.map(r=>`<li><strong>${esc(r.symbol)}</strong><span>${detail(r)}</span></li>`).join('')}</ul></details>`:'';
+ return `<section class="card broker" aria-labelledby="accountTitle">
+ <div class="split brokerTitle"><h2 id="accountTitle">IBKR paper account</h2><span class="pill ${saved?'warn':''}" role="status">${saved?'Saved snapshot':'Snapshot'}</span></div>
+ <small class="brokerTime">Read-only Gateway check · <time datetime="${b.as_of}">${when} Israel</time></small>
+ <div class="brokerStats">
+ <dl class="brokerBalances">${figure('Net liquidation',money(b.net_liquidation))}${figure('Total cash',money(b.cash))}</dl>
+ <dl class="brokerCounts">${figure('Positions',fmt(b.positions.length))}${figure('Recent fills',fmt(b.fills.length))}${figure('Open orders',fmt(b.open_orders))}</dl>
+ </div>
+ <small class="brokerNote">Recent fills include only those returned by Gateway.</small>
+ ${rows('Positions',b.positions,r=>'Quantity '+units(r.quantity))}
+ ${rows('Recent fills',b.fills,r=>r.side+' '+units(r.quantity)+' at '+executionPrice(r.price))}
+ </section>`;
+}
 let expiryTimer;
 function watchExpiry(){
  clearTimeout(expiryTimer);
- const wait=Date.parse(data.health.fresh_until)-Date.now();
- if(wait>0)expiryTimer=setTimeout(()=>{if(data){render();watchExpiry()}},Math.min(wait+1,2147483647));
+ const now=Date.now(),deadlines=[Date.parse(data.health.fresh_until)];
+ if(broker){
+  if(now<broker.at||now-broker.at>=hideAfter)broker=null;
+  else deadlines.push(broker.at+savedAfter,broker.at+hideAfter);
+ }
+ const next=Math.min(...deadlines.filter(t=>t>now));
+ if(num(next))expiryTimer=setTimeout(()=>{if(data){render();watchExpiry()}},Math.min(next-now+1,2147483647));
 }
 const checked=()=>data.daily?.at(-1);
 function notice(){
  const st=data.status,m=verifiedClose();
- if(m)return `<div class="notice priceDelay" role="status"><strong>Pilot prices through ${day(m.previous_date)}.</strong> The ${day(m.date)} SPY close is for reference only. Account values and activity stay hidden until reconciliation.</div>`;
+ if(m)return `<div class="notice priceDelay" role="status"><strong>Pilot prices through ${day(m.previous_date)}.</strong> The ${day(m.date)} SPY close is for reference only. Pilot values and activity stay hidden until reconciliation.</div>`;
  if(stale())return '<div class="notice" role="alert"><strong>Check needed.</strong> '+(offline?'Refresh failed. Showing the saved snapshot.':overdue()?'The latest scheduled check is overdue.':data.health.issues?.length?'The pilot could not verify all records.':'The latest scheduled check is overdue.')+' Positions and activity may have changed. Last upload '+stamp(data.generated_at)+'.</div>';
  if(st.paused||st.halt)return '<div class="notice">'+(st.halt?'Loss threshold triggered. Further purchases are blocked.':'The pilot is paused. Existing orders may still fill.')+'</div>';
  return '';
@@ -447,7 +527,7 @@ function heading(){
  const {status:s,pilot:p}=data, finished=s.state==='completed',armed=s.armed&&!s.paused&&!s.halt&&!finished&&!stale();
  const label=verifiedClose()?'Pilot delayed':stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':!armed?'Inactive':s.state==='working_order'?'Order open':'Armed';
  const title=page==='overview'?'SPY trend ladder':pages[page];
- return `<div class="split heading"><div><h1>${title}</h1><p>${({overview:'IBKR paper account · Whole shares',performance:'Paper results vs. buying and holding SPY',activity:'Orders, executions and monthly history',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
+ return `<div class="split heading"><div><h1>${title}</h1><p>${({overview:broker?'Separate '+money(p.capital).replace(/\.00$/,'')+' pilot · Whole shares':'IBKR paper account · Whole shares',performance:'Paper results vs. buying and holding SPY',activity:'Orders, executions and monthly history',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
  <div class="right"><span class="pill ${armed?'ok':finished?'':'warn'}"><i class="dot"></i>${label}</span><span class="meta">Pilot checked ${stamp(s.checked_at)} Israel</span></div></div>`+notice();
 }
 function positions(){
@@ -462,7 +542,7 @@ function positions(){
 }
 function assessment(){
  const {status:s,pilot:p,health:h}=data;
- if(stale())return panel('Paper account',`<div class="big">Awaiting reconciliation</div><p>Balances, positions and trading decisions need a verified pilot check.</p><div class="callout">${icon('clock')}<div><small>Next scheduled pilot check</small><strong>${h.next_check&&!overdue()?stamp(h.next_check)+' Israel':'Check schedule'}</strong></div></div>`,'decision pending');
+ if(stale())return panel('SPY pilot',`<div class="big">Awaiting reconciliation</div><p>Pilot balances, positions and trading decisions need a verified pilot check.</p><div class="callout">${icon('clock')}<div><small>Next scheduled pilot check</small><strong>${h.next_check&&!overdue()?stamp(h.next_check)+' Israel':'Check schedule'}</strong></div></div>`,'decision pending');
  const v=checked()?.value??p.capital,target=num(s.target)?s.target*Math.min(v,p.capital):null;
  const held=s.shares,low=held===0&&target>0&&target<s.close;
  let t='Waiting for a check',d='A verified reading is needed before the strategy can act.';
@@ -585,7 +665,7 @@ function render(){
  chartState=null;
  $('nav').innerHTML=Object.entries(pages).map(([id,t])=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${icon(id)}${t}</button>`).join('');
  const screens={overview:()=>(verifiedClose()?'':positions())+'<div class="grid">'+prices()+assessment()+signal()+schedule()+'</div>',performance:comparison,activity:activityView,rules};
- $('content').innerHTML=heading()+screens[page]();
+ $('content').innerHTML=(page==='overview'?brokerPanel():'')+heading()+screens[page]();
  draw();
 }
 $('desk').addEventListener('click',e=>{
@@ -605,7 +685,7 @@ const mount=$('loginBtn'), retry=$('retryLogin'), message=$('loginMessage');
 let loginStarted=false;
 function gate(msg='',canReload=false){
  generation++;
- clearTimeout(expiryTimer);data=chartState=null;
+ clearTimeout(expiryTimer);broker=data=chartState=null;
  offline=false;
  page='overview';
  $('desk').hidden=true;
@@ -717,9 +797,11 @@ async function refresh(manual=false){
   const next=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
   if(before!==generation)return;
   if(next.version!==1||next.status?.live_orders_allowed!==false)throw Error();
-  data=priceDelay(next.health)?{...next,status:{...next.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:next;
+  const {broker_snapshot:account,...pilot}=next;
+  broker=brokerRead(account,Date.now());
+  data=priceDelay(pilot.health)?{...pilot,status:{...pilot.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:pilot;
   watchExpiry();offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
-  if(manual)toast('Latest snapshot · '+stamp(data.generated_at));
+  if(manual)toast('Pilot snapshot · '+stamp(data.generated_at));
  }catch(e){
   if(before!==generation)return;
   if(e.status===401||e.status===403){drop('session');await signIn('Your session ended. Please sign in again.')}
@@ -760,7 +842,7 @@ async function start(){
 }
 window.addEventListener('pagehide',e=>{if(e.persisted)gate()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data){if(overdue())render();if(Date.now()-lastLoad>60000)refresh()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data){if(overdue()||broker){render();watchExpiry()}if(Date.now()-lastLoad>60000)refresh()}});
 setInterval(()=>{if(!document.hidden&&data&&Date.now()-lastLoad>240000)refresh()},60000);
 start();
 })();
