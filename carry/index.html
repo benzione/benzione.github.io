@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f5f6fa">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z7pvIwQBbU41yWXrttsfCcLHR+RxvOXhW1PiXZJGt/w=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VZ6Sg971A/AaV53ygf4fmv+KAN3KI5GOLFZPp32t8HU=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Carry · Too Much Data</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236452de'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 21l7-7 5 5 11-11M6 29l7-7 5 5 11-11'/%3E%3C/svg%3E">
 <style>:root{--ink:#141b31;--muted:#606a80;--l:#e3e6ed;--bg:#f5f6fa;--p:#5943cf;--n:#0b795e;--dn:#b14053;--accent:#8973ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -86,31 +86,37 @@ function waves(){
 waves();
 let data,page='overview',period=0,variant='net',sort='rank',offline=false,loading=false,attempt=0,expiry,toastTimer,lastRead=0,chartObserver,validUntil=0;
 const colors={net:'#614ada',gross:'#14876d',stress:'#c75771'};
-const stale=()=>offline||Date.now()-Date.parse(data.checked_at)>900000||Date.now()-Date.parse(data.generated_at)>900000;
+let edgeStale=true,ageTimer;
+const ageLimit=()=>Date.parse(data.checked_at)+900000;
+const stale=()=>offline||edgeStale||Date.now()>=ageLimit()||Date.parse(data.generated_at)>Date.now()+30000;
+function scheduleAge(){
+ clearTimeout(ageTimer);
+ if(data&&!stale())ageTimer=setTimeout(()=>{if(data){render();scheduleAge()}},Math.max(1,ageLimit()-Date.now()+1));
+}
 function preface(){
  let d=data,bad=stale();
  return `<div class="sectionhead"><div><div class="tags"><h1>${pageTitle[page]}</h1><span class="flag sim">Paper only</span></div><p class="sub">${descriptions[page]}</p></div><div class="actions">${chip(bad?'Update needed':d.verified?'Account verified':'Unverified',!bad&&d.verified?'ok':'caution')}<small>Checked ${time(d.checked_at)} · Israel</small></div></div>`+
- (bad?info(offline?'Refresh failed':'Last check is over 15 minutes old','The figures below are from the saved snapshot. Check the Pro and its connection before using them.','urgent'):'');
+ (bad?info(offline?'Refresh failed':'Check the age of this snapshot','The figures below are from the saved snapshot. Check the Pro and its connection before using them.','urgent'):'');
 }
 function cards(){
  const d=data,total=d.positions.reduce((s,p)=>s+Math.abs(p.qty),0),blocked=d.kill_switch||!d.submission_enabled||!d.date_allowed||d.risk_block;
- return `<div class="cards">${figure('Carry worker',stale()?'Check needed':blocked?'Monitoring':'Active',blocked?'Order entry blocked':'Paper rules apply','fit','primarycard')}${figure('Open contracts',d.positions.some(p=>p.qty==null)?'—':total,total?'Gross paper exposure':'Across 12 markets')}${figure('Open orders',d.open_orders,'Paper account')}${figure('Margin used',pct(d.margin),'Maintenance margin')}</div>`;
+ return `<div class="cards">${figure('Carry worker',stale()?'Check needed':blocked?'Monitoring':'Checked',stale()?'Last known state':blocked?'Order entry blocked':'Paper rules apply','fit','primarycard')}${figure('Open contracts',d.positions.some(p=>p.qty==null)?'—':total,total?'Total absolute quantity':'Across 12 markets')}${figure('Open orders',d.open_orders,'At the last check')}${figure('Margin used',pct(d.margin),'Maintenance margin')}</div>`;
 }
 function safety(){
  const d=data;
  return `<section class="card"><div class="line"><h2>Order controls</h2>${icon('lock')}</div><div class="rows">
- ${kv('Kill switch',d.kill_switch?'On':'Off',d.kill_switch?'up':'')}${kv('Submission',d.submission_enabled?'Enabled':'Disabled')}${kv('Calendar',d.date_allowed?'Eligible':'Outside pilot')}${kv('Plan month',month(d.plan_month))}${kv('Risk block',d.risk_block?'Active':'Clear')}${kv('Daily loss',pct(d.daily_loss))}${kv('Drawdown',pct(d.drawdown))}</div>${!d.date_allowed?info('Pilot window closed','Carry is monitoring the paper account. The archived plan cannot start a new order.','mild'):''}</section>`;
+ ${kv('Kill switch',d.kill_switch?'On':'Off',d.kill_switch?'up':'')}${kv('Submission',d.submission_enabled?'Enabled':'Disabled')}${kv('Calendar',d.date_allowed?'Eligible':'Outside pilot')}${kv('Plan month',month(d.plan_month))}${kv('Risk block',d.risk_block?'Active':'Clear')}${kv('Daily loss',pct(d.daily_loss))}${kv('Drawdown',pct(d.drawdown))}</div>${!d.date_allowed?info('Pilot window closed','At the last check, the pilot window had closed and order entry was blocked.','mild'):''}</section>`;
 }
 function source(){
  let d=data,s=d.shadow,n=d.positions.filter(p=>p.expiry<d.checked_at.slice(0,10)).length;
- return `<section class="card"><div class="line"><h2>Forward study</h2>${chip(s.through>s.marked_through?'Incomplete':'Marked',s.through>s.marked_through?'caution':'ok')}</div>
- <div class="rows">${kv('Latest curve data',day(s.through))}${kv('Last complete valuation',day(s.marked_through))}${kv('Valued days',s.days)}${kv('Skipped days',s.skipped)}</div>
- ${n?info('Valuation stopped',`${n} of 12 tracked contracts have expired. New curve prices cannot replace missing prices for the original holdings.`):''}
+ return `<section class="card"><div class="line"><h2>Forward study</h2>${chip(s.through>s.marked_through||s.skipped?'Incomplete':'Marked',s.through>s.marked_through||s.skipped?'caution':'ok')}</div>
+ <div class="rows">${kv('Last source processed',day(s.through))}${kv('Last complete valuation',day(s.marked_through))}${kv('Valued days',s.days)}${kv('Skipped batches',s.skipped)}</div>
+ ${n?info('Valuation gap',`${n} of 12 tracked contracts have expired. Current quotes cannot replace missing prices for expired holdings.`):''}
  <div class="line">${link('See all 12 markets','markets')}</div></section>`;
 }
 function checks(){
  let d=data;
- return `<section class="card"><h2>Data checks</h2><div class="rows">${kv('Broker check',time(d.checked_at))}${kv('Dashboard upload',time(d.generated_at))}${kv('Signals calculated',d.signals)}${kv('Source warm-up',d.warmup+' / '+d.required+' months')}</div>
+ return `<section class="card"><h2>Data checks</h2><div class="rows">${kv('Broker check',time(d.checked_at))}${kv('Snapshot created',time(d.generated_at))}${kv('Signals calculated',d.signals)}${kv('Source warm-up',d.warmup+' / '+d.required+' months')}</div>
  <div class="meter" aria-hidden="true">${Array.from({length:Math.min(36,d.required)},(_,i)=>'<i class="'+(i<d.warmup?'filled':'')+'"></i>').join('')}</div>
  <p class="muted">The broker check and the monthly research inputs update separately. A successful account check does not fill gaps in contract prices.</p></section>`;
 }
@@ -118,7 +124,7 @@ function rankTable(){
  let d=data,rows=[...d.positions].sort((a,b)=>sort==='code'?a.root.localeCompare(b.root):sort==='expiry'?a.expiry.localeCompare(b.expiry):b.rank-a.rank);
  return `<section class="card marketcard"><div class="line"><h2>Contract detail</h2><select aria-label="Sort markets" id="sort">
  ${Object.entries({rank:'By rank',code:'By symbol',expiry:'By expiry'}).map(([v,l])=>`<option value="${v}" ${v===sort?'selected':''}>${l}</option>`).join('')}</select></div>
- <p class="sub">Quantities are from the last paper check. Targets belong to the ${month(d.plan_month)} plan. The weights and scores are historical.</p>
+ <p class="sub">Quantities are from the last paper check. Targets belong to the ${month(d.plan_month)} plan. Ranks, scores and last trade dates refer to the original forward study.</p>
  <div class="scroller"><table class="markets"><thead><tr><th>Market</th><th>Held</th><th>Plan</th><th>Rank</th><th>Model weight</th><th>12M carry</th><th>Last trade date</th></tr></thead><tbody>
  ${rows.map(p=>`<tr><td><span class="symbol">${p.root}</span><small>${markets[p.root]}</small></td><td>${sign(p.qty)}</td><td>${sign(p.target)}</td><td>${p.rank}</td><td>${bars(p.weight,.31)}<span class="barvalue">${pct(p.weight,1,true)}</span></td><td>${pct(p.signal,1,true)}</td><td>${day(p.expiry)}</td></tr>`).join('')}
  </tbody></table></div><p class="sub">Rank 12 had the strongest trailing carry. Positive weights are long and negative weights are short. The study does not submit orders.</p></section>`
@@ -143,7 +149,7 @@ function chartCard(wide){
  <div class="line charthead"><div><div class="figure">${pct(s.net,2,true)}</div><small>${month(s.labels[0])} – ${month(h.end)} · Historical</small></div>
  <div class="keys">${['gross','net','stress'].map(v=>`<button class="key ${variant===v?'active':''}" aria-pressed="${variant===v}" data-variant="${v}"><i style="background:${colors[v]}"></i>${cost[v]}</button>`).join('')}</div></div>
  <div class="chart" id="chart" tabindex="0" role="img" aria-label="Simulated percentage return by month. Use the left and right arrow keys to explore."></div>
- <div class="line"><small>Whole contracts · Monthly closes</small>${wide?'<small>Last month ends Aug 28, 2026</small>':link('Review backtest','backtest')}</div>
+ <div class="line"><small>Whole contracts · Monthly returns</small>${wide?'<small>Last month ends Aug 28, 2026</small>':link('Review backtest','backtest')}</div>
  </section>`;
 }
 function concentration(){
@@ -156,7 +162,7 @@ function concentration(){
 function analyses(){
  if(!data.history)return chartCard(true);
  const s=series(),y=Object.entries(s.yr).map(([yr,v])=>[yr,v-1]),mx=Math.max(...y.map(([k,v])=>Math.abs(v)));
- return chartCard(true)+`<div class="cards">${figure('Annualized',pct(s.annual,2,true),'Selected range')}${figure('Worst drawdown',pct(s.dd),'At month end','down')}${figure('Positive months',s.wins+' / '+s.labels.length,'Selected range')}${figure('Cost per trade',variant==='gross'?'0 bps':(variant==='net'?data.history.cost_bps:data.history.stress_bps)+' bps','On dollars traded')}</div>
+ return chartCard(true)+`<div class="cards">${figure('Annualized',pct(s.annual,2,true),'Selected range')}${figure('Worst drawdown',pct(s.dd),'At month end','down')}${figure('Positive months',s.wins+' / '+s.labels.length,'Selected range')}${figure('Trading costs',variant==='gross'?'0 bps':(variant==='net'?data.history.cost_bps:data.history.stress_bps)+' bps','On dollars traded')}</div>
  <div class="split"><section class="card"><h2>Calendar returns</h2><p class="sub">Full sample · 2026 ends August 28</p>${y.map(([yr,v])=>`<div class="annual"><b>${yr}</b>${bars(v,mx)}<span class="${style(v)}">${pct(v,2,true)}</span></div>`).join('')}</section>
  <section class="card prose"><h2>How to read this test</h2><p>The model ranks twelve markets by average annualized carry over the prior twelve months. A subset of whole contracts approximates each side of the ranking. Changes take effect at the next session’s close.</p>
  <h3>Why contract sizing matters</h3><p>Some contracts quote in cents. Correcting their dollar values changes the selected markets. This chart uses corrected units. The older paper planner used a different sizing convention. The chart describes a simulation and cannot stand in for that planner’s results.</p>
@@ -265,7 +271,7 @@ return validSnapshot;})();
 const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function message(text){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
 function gate(s,again=false){
- chartObserver?.disconnect();data=null;topNode.replaceChildren();clearTimeout(expiry);
+ chartObserver?.disconnect();clearTimeout(ageTimer);data=null;topNode.replaceChildren();clearTimeout(expiry);
  for(const id of ['nav','desk','refresh','logout','toast'])$(id).hidden=true;
  $('gate').hidden=false;$('note').textContent=s;$('retry').hidden=!again;$('google').replaceChildren();
 }
@@ -273,7 +279,9 @@ async function request(path,options={}){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),14000);
  try{
   const r=await fetch(api+path,{...options,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
-  if(!r.ok){const e=new Error();e.status=r.status;throw e}return await r.json();
+  if(!r.ok){const e=new Error();e.status=r.status;throw e}const body=await r.json();
+  if(path==='/snapshot')return {snapshot:body,aged:r.headers.get('X-Carry-Stale')!=='false'};
+  return body;
  }finally{clearTimeout(timer)}
 }
 const post=(path,payload,token)=>request(path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});
@@ -316,12 +324,12 @@ async function refresh(manual=false){
  const token=getToken();if(!token)return clearAndReload('Sign in to view Carry.');
  const start=attempt;loading=true;$('refresh').disabled=true;$('refresh').classList.add('spin');
  try{
-  const next=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
+  const {snapshot:next,aged}=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
   if(start!==attempt)return;
   if(!validSnapshot(next)||next.history&&next.history.end<'2018-01')throw Error();
   if(data&&(next.checked_at<data.checked_at||next.generated_at<data.generated_at))throw Error();
-  data=next;offline=false;lastRead=Date.now();render();
-  if(manual)message('Snapshot uploaded '+time(data.generated_at)+' · Israel');
+  data=next;edgeStale=aged;offline=false;lastRead=Date.now();render();scheduleAge();
+  if(manual)message('Snapshot created '+time(data.generated_at)+' · Israel');
  }catch(e){
   if(start!==attempt)return;
   if(e.status===401||e.status===403)return clearAndReload('Your session ended. Please sign in again.');
@@ -349,7 +357,7 @@ async function start(){
   await refresh()
  }catch{gate('Allow tab storage and reload to sign in.',true)}
 }
-function resume(){if(!data||document.hidden)return;if(!getToken()||Date.now()>=validUntil)clearAndReload('Please sign in again.');else if(Date.now()-lastRead>180000)refresh()}
+function resume(){if(!data||document.hidden)return;if(stale()&&!topNode.querySelector('.urgent'))render();if(!getToken()||Date.now()>=validUntil)clearAndReload('Please sign in again.');else if(Date.now()-lastRead>180000)refresh()}
 document.addEventListener('visibilitychange',resume);setInterval(resume,60000);
 window.addEventListener('pagehide',()=>{if(data)topNode.hidden=true});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
