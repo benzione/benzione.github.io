@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0e1220">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UgkWO+alKzI2xUaT+B2uWJ/N7iZu3+bwKz5gMGZtsi0=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JQD+8SByWWQyR4+YlL9Eq/EEnY++5MAJU1yrbLfGSUc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Carry · Too Much Data</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236452de'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 21l7-7 5 5 11-11M6 29l7-7 5 5 11-11'/%3E%3C/svg%3E">
 <style>:root{--ink:#141b31;--muted:#606a80;--l:#e3e6ed;--bg:#f5f6fa;--p:#5943cf;--n:#0b795e;--dn:#b14053;--accent:#8973ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -108,6 +108,37 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
  .trialResult small{line-height:1.6}
 }
 @media(max-width:425px){.trialReturns{display:grid;gap:3px}.trialReturns>div{display:flex;align-items:center;justify-content:space-between;gap:12px}}
+/* Keep the archived study separate from the simulated test and the paper account. */
+.archive{padding:0}
+.archive summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:18px 24px;border-radius:inherit}
+.archive summary::-webkit-details-marker{display:none}
+.archive summary strong{display:block;font-weight:630;font-size:16px;letter-spacing:-.3px}
+.archive summary small{display:block;margin-top:2px}
+.archive summary .ico{color:var(--p);width:20px;height:20px}
+.archive[open] summary .ico{transform:rotate(90deg)}
+.archive summary:hover strong{color:var(--p)}
+.archive summary:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.archiveBody{border-top:1px solid var(--l);padding:20px 24px 24px}
+.archiveBody .rows{margin:8px 0 0}
+.checkGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;margin-top:6px}
+.checkGrid .meter{margin:12px 0 0}.checkGrid .kv{padding-block:10px}
+.accountChecks .muted{margin-top:16px}
+@media(max-width:740px){
+ .archive summary{padding:15px 17px;gap:6px}.archive summary small{font-size:12px}
+ .archiveBody{padding:17px}.checkGrid{grid-template-columns:1fr;gap:0}
+ .checkGrid>div:first-child{border-bottom:1px solid var(--l)}
+ .trialDetails .kv{justify-content:flex-start;gap:4px}.trialDetails .kv b{margin-top:auto}
+}
+.lastTrades .trialResult time{display:block;margin-top:3px;font-size:14px;font-weight:620;color:var(--ink)}
+.basisNote{display:flex;align-items:flex-start;gap:10px;padding-top:16px;margin-top:18px;border-top:1px solid var(--l);color:var(--muted);font-size:13px;line-height:1.6}
+.basisNote strong{font-weight:600;color:var(--ink)}
+.basisNote .ico{margin-top:2px;color:var(--p)}
+.closeSeries .archiveBody{padding-top:18px}
+@media(max-width:740px){
+ .basisNote{margin-top:8px;padding-top:13px;gap:7px}
+ .basisNote .ico{width:16px;height:16px}
+ .lastTrades .trialResult time{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -193,31 +224,35 @@ function preface(){
 }
 function cards(){
  const d=data,total=d.positions.reduce((s,p)=>s+Math.abs(p.qty),0),blocked=d.kill_switch||!d.submission_enabled||!d.date_allowed||d.risk_block;
- return `<div class="cards">${figure('Carry worker',stale()?'Check needed':blocked?'Monitoring':'Checked',stale()?'Last known state':blocked?'Order entry blocked':'Paper rules apply','fit','primarycard')}${figure('Open contracts',d.positions.some(p=>p.qty==null)?'—':total,total?'Total absolute quantity':'Across 12 markets')}${figure('Open orders',d.open_orders,'At the last check')}${figure('Margin used',pct(d.margin),'Maintenance margin')}</div>`;
+ return `<div class="cards">${figure('Paper pilot',stale()?'Check needed':blocked?'Monitoring':'Checked',stale()?'Last known state':blocked?'Order entry blocked':'Paper rules apply','fit','primarycard')}${figure('Open contracts',d.positions.some(p=>p.qty==null)?'—':total,total?'Total absolute quantity':'Across 12 markets')}${figure('Open orders',d.open_orders,'At the last check')}${figure('Margin used',pct(d.margin),'Maintenance margin')}</div>`;
 }
 function safety(){
  const d=data;
- return `<section class="card"><div class="line"><h2>Order controls</h2>${icon('lock')}</div><div class="rows">
- ${kv('Kill switch',d.kill_switch?'On':'Off',d.kill_switch?'up':'')}${kv('Submission',d.submission_enabled?'Enabled':'Disabled')}${kv('Calendar',d.date_allowed?'Eligible':'Outside pilot')}${kv('Plan month',month(d.plan_month))}${kv('Risk block',d.risk_block?'Active':'Clear')}${kv('Daily loss',pct(d.daily_loss))}${kv('Drawdown',pct(d.drawdown))}</div>${!d.date_allowed?info('Pilot window closed','At the last check, the pilot window had closed and order entry was blocked.','mild'):''}</section>`;
+ return `<section class="card"><div class="line"><h2>Paper pilot controls</h2>${icon('lock')}</div><div class="rows">
+ ${kv('Kill switch',d.kill_switch?'On':'Off',d.kill_switch?'up':'')}${kv('Submission',d.submission_enabled?'Enabled':'Disabled')}${kv('Calendar',d.date_allowed?'Eligible':'Outside pilot')}${kv('Plan month',month(d.plan_month))}${kv('Risk block',d.risk_block?'Active':'Clear')}${kv('Daily loss',pct(d.daily_loss))}${kv('Drawdown',pct(d.drawdown))}</div>${!d.date_allowed?info('Pilot window closed','Paper orders were blocked at the last check. The pilot’s order window does not affect the simulated forward test.','mild'):''}</section>`;
 }
 function source(){
  let d=data,s=d.shadow,n=d.positions.filter(p=>p.expiry<d.checked_at.slice(0,10)).length;
- return `<section class="card"><div class="line"><h2>Archived forward study</h2>${chip(s.through>s.marked_through||s.skipped?'Incomplete':'Marked',s.through>s.marked_through||s.skipped?'caution':'ok')}</div>
+ return `<details class="card archive" id="archive" data-section="${page}">
+ <summary><span><strong>Archived forward study · V1</strong><small>Original contracts and valuation history</small></span>${icon('chevron')}</summary>
+ <div class="archiveBody"><div class="line"><h2>Original study</h2>${chip(s.through>s.marked_through||s.skipped?'Incomplete':'Marked',s.through>s.marked_through||s.skipped?'caution':'ok')}</div>
  <div class="rows">${kv('Last source processed',day(s.through))}${kv('Last complete valuation',day(s.marked_through))}${kv('Valued days',s.days)}${kv('Skipped batches',s.skipped)}</div>
  ${n?info('Valuation gap',`${n} of 12 tracked contracts have expired. Current quotes cannot replace missing prices for expired holdings.`):''}
- <div class="line">${link('See all 12 markets','markets')}</div></section>`;
+ <div class="line">${link('See all 12 markets','markets')}</div></div></details>`;
 }
 function checks(){
  let d=data;
- return `<section class="card"><h2>Data checks</h2><div class="rows">${kv('Broker check',time(d.checked_at))}${kv('Snapshot created',time(d.generated_at))}${kv('Signals calculated',d.signals)}${kv('Source warm-up',d.warmup+' / '+d.required+' months')}</div>
+ return `<section class="card accountChecks"><h2>Paper account and pilot</h2><div class="checkGrid"><div>
+ ${kv('Paper account check',time(d.checked_at))}${kv('Snapshot created',time(d.generated_at))}
+ </div><div>${kv('Pilot research signals',d.signals)}${kv('Pilot data warm-up',d.warmup+' / '+d.required+' months')}
  <div class="meter" aria-hidden="true">${Array.from({length:Math.min(36,d.required)},(_,i)=>'<i class="'+(i<d.warmup?'filled':'')+'"></i>').join('')}</div>
- <p class="muted">The broker check and the monthly research inputs update separately. A successful account check does not fill gaps in contract prices.</p></section>`;
+ </div></div><p class="muted">Times are in Israel. The pilot’s signal count and warm-up are separate from the simulated forward test. A successful account check does not fill gaps in contract prices.</p></section>`;
 }
 function rankTable(){
  let d=data,rows=[...d.positions].sort((a,b)=>sort==='code'?a.root.localeCompare(b.root):sort==='expiry'?a.expiry.localeCompare(b.expiry):b.rank-a.rank);
- return `<section class="card marketcard"><div class="line"><h2>Contract detail</h2><select aria-label="Sort markets" id="sort">
+ return `<section class="card marketcard"><div class="line"><h2>Paper holdings and archived model</h2><select aria-label="Sort markets" id="sort">
  ${Object.entries({rank:'By rank',code:'By symbol',expiry:'By expiry'}).map(([v,l])=>`<option value="${v}" ${v===sort?'selected':''}>${l}</option>`).join('')}</select></div>
- <p class="sub">Quantities are from the last paper check. Targets belong to the ${month(d.plan_month)} plan. Ranks, scores and last trade dates refer to the original forward study.</p>
+ <p class="sub">Quantities are from the last paper check. Targets belong to the ${month(d.plan_month)} plan. Ranks, scores and last trade dates belong to the archived study (V1). The new test tracks its own contracts.</p>
  <div class="scroller"><table class="markets"><thead><tr><th>Market</th><th>Held</th><th>Plan</th><th>Rank</th><th>Model weight</th><th>12M carry</th><th>Last trade date</th></tr></thead><tbody>
  ${rows.map(p=>`<tr><td><span class="symbol">${p.root}</span><small>${markets[p.root]}</small></td><td>${sign(p.qty)}</td><td>${sign(p.target)}</td><td>${p.rank}</td><td>${bars(p.weight,.31)}<span class="barvalue">${pct(p.weight,1,true)}</span></td><td>${pct(p.signal,1,true)}</td><td>${day(p.expiry)}</td></tr>`).join('')}
  </tbody></table></div><p class="sub">Rank 12 had the strongest trailing carry. Positive weights are long and negative weights are short. The study does not submit orders.</p></section>`
@@ -290,11 +325,15 @@ function plot(){
  c.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(selected+(e.key==='ArrowRight'?1:-1))}};
 }
 function render(){
+ const keepSeries=$('closeSeries')?.open;
+ const expanded=$('archive')?.open&&$('archive').dataset.section===page;
  chartObserver?.disconnect();
  $('gate').hidden=true;for(let k of ['logout','nav','refresh','desk'])$(k).hidden=false;
  for(let b of $('nav').children){b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
- const h=page==='markets'?rankTable()+'<div class="split">'+source()+checks()+'</div>':page==='backtest'?analyses():cards()+trialPanel()+'<div class="grid">'+chartCard(false)+safety()+'</div><div class="split">'+source()+checks()+'</div>';
+ const h=page==='backtest'?analyses():(page==='markets'?rankTable():cards()+trialPanel()+'<div class="grid">'+chartCard(false)+safety()+'</div>')+checks()+source();
  topNode.innerHTML=preface()+'<div class="stack" style="margin-top:'+(stale()?16:0)+'px">'+h+'</div>';
+ if(keepSeries&&$('closeSeries'))$('closeSeries').open=true;
+ if(expanded&&$('archive'))$('archive').open=true;
  if($('sort'))$('sort').onchange=e=>{sort=e.target.value;render();$('sort').focus({preventScroll:true})};
  if($('chart')){plot();chartObserver=new ResizeObserver(plot);chartObserver.observe($('chart'))}
 }
@@ -363,7 +402,7 @@ function validSnapshot(d) {
 return validSnapshot;})();
 // A distinct, observational test. Keep these fields out of the broker snapshot,
 // archived positions and backtest. Only render validated public aggregates.
-let trial=null;
+let trial=null,priceAnchor=null;
 const trialLabels=Object.freeze({
  AWAITING_BASELINE:'Awaiting baseline',COLLECTING_UNSCORED:'Collecting',HOLD:'On hold',ENDED_UNSCORED:'Ended'
 });
@@ -399,11 +438,32 @@ function validTrial(t,now=Date.now()){
     &&t.status!=='AWAITING_BASELINE'&&(t.complete_mark_days===0)===(t.baseline_date===t.last_mark_date)
     &&t.complete_mark_days<=(Date.parse(t.last_mark_date)-Date.parse(t.baseline_date))/86400000;
 }
+// A separate reference made from last-trade observations, never a settlement.
+function validPriceBaseline(b,t,now=Date.now()){
+ const names='version kind observed_at_utc oldest_bar_end_utc latest_bar_end_utc closed_markets post_start_markets contracts orders_authorized started_at_utc first_mark_date first_return'.split(' ');
+ if(!t||!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).length!==names.length||!names.every(k=>Object.hasOwn(b,k))
+    ||b.version!==1||b.kind!=='IBKR_LAST_TRADE'||b.orders_authorized!==false
+    ||b.contracts!==12||b.contracts!==t.held||b.closed_markets!==5||b.post_start_markets!==7
+    ||b.started_at_utc!==t.started_at_utc||b.first_mark_date!==t.baseline_date)return false;
+ const day0=t.started_at_utc.slice(0,10);
+ const sameDay=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x)
+    &&x.slice(0,10)===day0&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x.slice(0,-1)+'.000Z';
+ if(![b.observed_at_utc,b.oldest_bar_end_utc,b.latest_bar_end_utc].every(sameDay)||
+    !(b.oldest_bar_end_utc<b.started_at_utc&&b.started_at_utc<b.latest_bar_end_utc&&b.latest_bar_end_utc<=b.observed_at_utc)
+    ||Date.parse(b.observed_at_utc)>now+30000)return false;
+ if(b.first_mark_date===null)return b.first_return===null;
+ return Number.isFinite(b.first_return)&&b.first_return>-1&&[t.gross_return,t.base_net_return,t.stress_net_return]
+    .every(r=>r>-1&&Number.isFinite(100*((1+b.first_return)*(1+r)-1)));
+}
 function splitSnapshot(envelope){
  if(!envelope||typeof envelope!=='object'||Array.isArray(envelope))throw Error();
- const {forward_test:extra,...next}=envelope;
+ const {forward_test:extra,price_baseline:reference,...next}=envelope;
+ const hasReference=Object.hasOwn(envelope,'price_baseline');
  if(!validSnapshot(next)||next.history&&next.history.end<'2018-01')throw Error();
- if(!Object.hasOwn(envelope,'forward_test'))return {next,test:null};
+ if(!Object.hasOwn(envelope,'forward_test')){
+  if(hasReference)throw Error();
+  return {next,test:null,anchor:null};
+ }
  if(!validTrial(extra))throw Error();
  if(trial&&(extra.started_at_utc!==trial.started_at_utc||
     extra.source_date<trial.source_date||extra.last_mark_date<trial.last_mark_date||
@@ -411,25 +471,38 @@ function splitSnapshot(envelope){
     extra.complete_mark_days<trial.complete_mark_days||extra.missing_source_days<trial.missing_source_days||
     extra.rolls<trial.rolls||extra.cumulative_turnover<trial.cumulative_turnover||
     (trial.status==='ENDED_UNSCORED'&&extra.status!==trial.status)))throw Error();
- return {next,test:extra};
+ if(hasReference){
+  if(!validPriceBaseline(reference,extra))throw Error();
+  if(priceAnchor&&(['observed_at_utc','oldest_bar_end_utc','latest_bar_end_utc'].some(k=>reference[k]!==priceAnchor[k])||
+    (priceAnchor.first_mark_date!==null&&priceAnchor.first_return!==reference.first_return)))throw Error();
+ }
+ return {next,test:extra,anchor:hasReference?reference:null};
 }
 function trialPanel(){
+ if(!trial)return '';
+ if(!priceAnchor)return closeSeries(false);
+ return lastTrades()+`<details id="closeSeries" class="card archive closeSeries">
+  <summary><span><strong>Original V2 · Closing prices only</strong><small>Separate series with its own baseline</small></span>${icon('chevron')}</summary>
+  <div class="archiveBody">${closeSeries(true)}</div>
+ </details>`;
+}
+function closeSeries(nested){
  const t=trial;
  if(!t)return '';
  const valued=t.baseline_date!==null&&t.complete_mark_days>0&&t.last_mark_date>t.baseline_date;
  const onHold=t.status==='HOLD', ended=t.status==='ENDED_UNSCORED';
  const status=chip(trialLabels[t.status],onHold||stale()?'caution':'sim');
  const intro=onHold?trialReasons[t.reason]:ended?'The observation period has closed.':
-  !t.baseline_date?'The first complete set of closing prices will establish the baseline.':
-  !valued?'The baseline is set. The next complete set of closing prices will give the first return.':
-  'Returns cover only dates with a complete set of closing prices.';
+  !t.baseline_date?'The baseline needs eligible closing prices for all 12 contracts on the same date. A second complete date gives the first return.':
+  !valued?'The baseline is set. The first return needs eligible closing prices for all 12 contracts on a later date.':
+  'Each valuation uses eligible closing prices for all 12 contracts on the same date.';
  const metric=(name,value)=>`<div><dt>${name}</dt><dd class="${style(value)}">${pct(value,2,true)}</dd></div>`;
  const returns=valued?`<dl class="trialReturns">
   ${metric('Before costs',t.gross_return)}${metric('After 2 bps',t.base_net_return)}${metric('After 5 bps',t.stress_net_return)}
  </dl>`:'';
- return `<section class="card trial" aria-labelledby="trialTitle">
-  <div class="line"><h2 id="trialTitle">Simulated forward test</h2>${status}</div>
-  <p class="sub">12 contracts · No orders · Separate from the archived study and backtest</p>
+ return `<section class="${nested?'originalTrial':'card trial'}" aria-labelledby="trialTitle">
+  <div class="line"><h2 id="trialTitle">${nested?'Close-only test':'Simulated forward test'}</h2>${status}</div>
+  <p class="sub">${nested?'This series starts on the first eligible closing date after the test began. It excludes the initial IBKR last-trade prices.':'V2 · No orders · Separate from the archived study and backtest'}</p>
   <div class="trialBody">
    <div class="trialResult"><div class="tag">${valued?'Cumulative simulated returns':'Simulated returns'}</div>
     ${valued?returns:'<h3>Not yet valued</h3>'}
@@ -437,20 +510,62 @@ function trialPanel(){
     <small>Started ${day(t.started_at_utc)} · Evaluation ends ${day(t.evaluation_end)}</small>
    </div>
    <div class="trialDetails">
+    ${kv('Tracked contracts',t.held)}
+    ${kv('Earliest contract expiry',day(t.earliest_expiry))}
     ${kv('Baseline',t.baseline_date?day(t.baseline_date):'—')}
     ${kv('Last valuation',valued?day(t.last_mark_date):'—')}
-    ${kv('Last source',day(t.source_date))}
+    ${kv('Last price batch',day(t.source_date))}
     ${kv('Valued days',t.complete_mark_days)}
     ${kv('Skipped batches',t.missing_source_days)}
     ${kv('Rebalances',t.rolls)}
    </div>
   </div></section>`;
 }
+function lastTrades(){
+ const b=priceAnchor,t=trial,marked=b.first_mark_date!==null;
+ const hold=t.status==='HOLD',ended=t.status==='ENDED_UNSCORED';
+ const label=hold||ended?trialLabels[t.status]:marked?'Collecting':'Baseline set';
+ const clock=(stamp,withDate=false)=>new Intl.DateTimeFormat('en-GB',{
+   ...(withDate?{day:'numeric',month:'short',year:'numeric',second:'2-digit'}:{}),
+   hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Jerusalem'
+ }).format(new Date(stamp));
+ const row=(name,value)=>{
+  const combined=(1+b.first_return)*(1+value)-1;
+  return `<div><dt>${name}</dt><dd class="${style(combined)}">${pct(combined,2,true)}</dd></div>`;
+ };
+ const returns=marked?`<dl class="trialReturns">
+   ${row('Before costs',t.gross_return)}${row('After 2 bps',t.base_net_return)}${row('After 5 bps',t.stress_net_return)}
+ </dl>`:`<h3>${ended?'No complete valuation':'First valuation pending'}</h3>`;
+ const status=hold?trialReasons[t.reason]:ended?'The observation period has ended.':'';
+ const progress=marked?'The first interval runs from the IBKR prices to the first complete close on '+day(b.first_mark_date)+'. Later returns use closing prices.':
+  ended?'':'The first return needs eligible closing prices for all 12 contracts on the same date after the test began.';
+ return `<section class="card trial lastTrades" aria-labelledby="carryTestTitle">
+  <div class="line"><h2 id="carryTestTitle">Carry forward test</h2>${chip(label,hold||stale()?'caution':ended?'sim':'ok')}</div>
+  <p class="sub">Simulation · No orders · Evaluation ends ${day(t.evaluation_end)}</p>
+  <div class="trialBody">
+   <div class="trialResult">
+    <div class="tag">${marked?'Cumulative simulated returns':'IBKR price baseline'}</div>
+    ${returns}
+    <p>${[status,progress].filter(Boolean).join(' ')}</p>
+    <small>Baseline recorded <time datetime="${b.observed_at_utc}">${clock(b.observed_at_utc,true)} Israel</time></small>
+   </div>
+   <div class="trialDetails">
+    ${kv('Prices recorded',b.contracts+'/'+t.held)}
+    ${kv('Earliest contract expiry',day(t.earliest_expiry))}
+    ${kv('Last valuation',marked?day(t.last_mark_date):'Pending')}
+    ${kv('Valued days',t.complete_mark_days+(marked?1:0))}
+    ${kv('Skipped batches',t.missing_source_days)}
+    ${kv('Rebalances',t.rolls)}
+   </div>
+  </div>
+  <div class="basisNote">${icon('info')}<p><strong>Last recorded IBKR prices.</strong> The price bars ended at different times, ${clock(b.oldest_bar_end_utc)}–${clock(b.latest_bar_end_utc)} Israel time. ${b.closed_markets} markets had closed before the test began. The other ${b.post_start_markets} recorded trades after it started. These prices are neither executions nor settlement prices.</p></div>
+ </section>`;
+}
 
 const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function message(text){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
 function gate(s,again=false){
- chartObserver?.disconnect();clearTimeout(ageTimer);trial=null;data=null;topNode.replaceChildren();clearTimeout(expiry);
+ chartObserver?.disconnect();clearTimeout(ageTimer);trial=null;priceAnchor=null;data=null;topNode.replaceChildren();clearTimeout(expiry);
  for(const id of ['nav','desk','refresh','logout','toast'])$(id).hidden=true;
  $('gate').hidden=false;$('note').textContent=s;$('retry').hidden=!again;$('google').replaceChildren();
 }
@@ -503,11 +618,11 @@ async function refresh(manual=false){
  const token=getToken();if(!token)return clearAndReload('Sign in to view Carry.');
  const start=attempt;loading=true;$('refresh').disabled=true;$('refresh').classList.add('spin');
  try{
-  const {snapshot:envelope,aged}=await request('/snapshot',{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.tmd.carry-v2+json'}});
+  const {snapshot:envelope,aged}=await request('/snapshot',{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.tmd.carry-v21+json'}});
   if(start!==attempt)return;
-  const {next,test}=splitSnapshot(envelope);
+  const {next,test,anchor}=splitSnapshot(envelope);
   if(data&&(next.checked_at<data.checked_at||next.generated_at<data.generated_at))throw Error();
-  data=next;trial=test;edgeStale=aged;offline=false;lastRead=Date.now();render();scheduleAge();
+  data=next;trial=test;priceAnchor=anchor;edgeStale=aged;offline=false;lastRead=Date.now();render();scheduleAge();
   if(manual)message('Snapshot created '+time(data.generated_at)+' · Israel');
  }catch(e){
   if(start!==attempt)return;
