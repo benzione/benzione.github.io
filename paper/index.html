@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rES0m3/1/zPPGusUeixvd/Vb79r6u19ZQsok3wMU1dY=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+w2rNCTxaoC8OYbtMqc5fTa9lP94SaG89Q6M2tuXaug=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{
  color-scheme:light;
@@ -294,6 +294,16 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  .themeControl .i{display:none}
  .themeControl select{width:auto!important;padding:0 10px!important;color:ButtonText!important;-webkit-appearance:auto;appearance:auto}
 }
+.chartCard{--market:#ffcf80}
+.legend .marketKey::before{content:"";display:inline-block;vertical-align:middle;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--market)}
+.pending p{margin-bottom:24px}
+.pending .callout{margin-top:auto}
+@media(max-width:760px){
+ .notice.priceDelay{font-size:.875rem;padding:11px 14px;margin-bottom:12px}
+}
+@media(max-width:760px){
+ .priceDelay + .grid .decision.pending{grid-row:auto}
+}
 </style>
 </head>
 <body>
@@ -402,17 +412,40 @@ const svgNS='http://www.w3.org/2000/svg';
 for(let i=0;i<24;i++){
  const p=document.createElementNS(svgNS,'path');p.setAttribute('d',`M-5 ${93+i*1.7} C75 ${17+i*4} 96 ${146-i*3.3} 171 ${80+i*1.7} S250 ${9+i*2.4} 310 ${57+i*2.2} Q370 ${89+i*2.7} 419 ${2+i*1.5}`);p.setAttribute('stroke','url(#grad)');p.setAttribute('fill','none');p.setAttribute('opacity',.35+.023*i);p.setAttribute('stroke-width','1.25');$('ribbons').append(p);
 }
-const stale=()=>offline||data.health.stale||!!(data.health.fresh_until&&Date.now()>Date.parse(data.health.fresh_until));
+const overdue=()=>!!data.health.fresh_until&&!(Date.now()<Date.parse(data.health.fresh_until));
+const stale=()=>offline||data.health.stale||overdue();
+const priceDelay=h=>h.stale===true&&Array.isArray(h.issues)&&h.issues.length===1&&h.issues[0]==='stale_price';
+// A separate closing price can extend the display only. Never modify the pilot's series.
+function verifiedClose(){
+ const {health:h,status:s,market_update:m,prices}=data;
+ if(!m||offline||!priceDelay(h)||!h.fresh_until||overdue()||s.halt||s.paused||!Array.isArray(prices))return null;
+ const last=prices.at(-1),dateOK=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&num(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ if(!last||!dateOK(m.date)||!dateOK(m.previous_date)||m.date<=m.previous_date||
+    (s.next_open&&m.date!==s.next_open)||s.through!==m.previous_date||last.date!==s.through||
+    !num(m.close)||m.close<=0||!num(m.previous_close)||m.previous_close<=0||
+    m.previous_close!==s.close||last.close!==s.close||!num(100*(m.close/m.previous_close-1))||
+    typeof m.verified_at!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(m.verified_at)||
+    !dateOK(m.verified_at.slice(0,10))||!(Date.parse(m.verified_at)>=Date.parse(m.date)&&Date.parse(m.verified_at)<=Date.now()+60000)||
+    prices.some(p=>!p||!dateOK(p.date)||p.date>m.previous_date))return null;
+ return m;
+}
+let expiryTimer;
+function watchExpiry(){
+ clearTimeout(expiryTimer);
+ const wait=Date.parse(data.health.fresh_until)-Date.now();
+ if(wait>0)expiryTimer=setTimeout(()=>{if(data){render();watchExpiry()}},Math.min(wait+1,2147483647));
+}
 const checked=()=>data.daily?.at(-1);
 function notice(){
- const st=data.status;
- if(stale())return '<div class="notice" role="alert"><strong>Check needed.</strong> '+(offline?'Refresh failed. Showing the saved snapshot.':data.health.issues?.length?'The pilot could not verify all records.':'The latest scheduled check is overdue.')+' Positions and activity may have changed. Last upload '+stamp(data.generated_at)+'.</div>';
+ const st=data.status,m=verifiedClose();
+ if(m)return `<div class="notice priceDelay" role="status"><strong>Pilot prices through ${day(m.previous_date)}.</strong> The ${day(m.date)} SPY close is for reference only. Account values and activity stay hidden until reconciliation.</div>`;
+ if(stale())return '<div class="notice" role="alert"><strong>Check needed.</strong> '+(offline?'Refresh failed. Showing the saved snapshot.':overdue()?'The latest scheduled check is overdue.':data.health.issues?.length?'The pilot could not verify all records.':'The latest scheduled check is overdue.')+' Positions and activity may have changed. Last upload '+stamp(data.generated_at)+'.</div>';
  if(st.paused||st.halt)return '<div class="notice">'+(st.halt?'Loss threshold triggered. Further purchases are blocked.':'The pilot is paused. Existing orders may still fill.')+'</div>';
  return '';
 }
 function heading(){
  const {status:s,pilot:p}=data, finished=s.state==='completed',armed=s.armed&&!s.paused&&!s.halt&&!finished&&!stale();
- const label=stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':!armed?'Inactive':s.state==='working_order'?'Order open':'Armed';
+ const label=verifiedClose()?'Pilot delayed':stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':!armed?'Inactive':s.state==='working_order'?'Order open':'Armed';
  const title=page==='overview'?'SPY trend ladder':pages[page];
  return `<div class="split heading"><div><h1>${title}</h1><p>${({overview:'IBKR paper account · Whole shares',performance:'Paper results vs. buying and holding SPY',activity:'Orders, executions and monthly history',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
  <div class="right"><span class="pill ${armed?'ok':finished?'':'warn'}"><i class="dot"></i>${label}</span><span class="meta">Pilot checked ${stamp(s.checked_at)} Israel</span></div></div>`+notice();
@@ -429,11 +462,11 @@ function positions(){
 }
 function assessment(){
  const {status:s,pilot:p,health:h}=data;
+ if(stale())return panel('Paper account',`<div class="big">Awaiting reconciliation</div><p>Balances, positions and trading decisions need a verified pilot check.</p><div class="callout">${icon('clock')}<div><small>Next scheduled pilot check</small><strong>${h.next_check&&!overdue()?stamp(h.next_check)+' Israel':'Check schedule'}</strong></div></div>`,'decision pending');
  const v=checked()?.value??p.capital,target=num(s.target)?s.target*Math.min(v,p.capital):null;
  const held=s.shares,low=held===0&&target>0&&target<s.close;
  let t='Waiting for a check',d='A verified reading is needed before the strategy can act.';
- if(stale()){t='Last known plan';d='The current account state is unverified. Check the pilot status before drawing a conclusion.'}
- else if(s.paused||s.halt){t=s.halt?'Loss limit triggered':'Orders paused';d=s.halt?'The pilot will seek an exit in the next eligible window. It cannot guarantee an exit price.':'Reconciliation can continue. No new orders will be sent.'}
+ if(s.paused||s.halt){t=s.halt?'Loss limit triggered':'Orders paused';d=s.halt?'The pilot will seek an exit in the next eligible window. It cannot guarantee an exit price.':'Reconciliation can continue. No new orders will be sent.'}
  else if(s.state==='completed'){t='Pilot complete';d='The paper trading window has ended.'}
  else if(['working_order','submitted_pending_reconciliation'].includes(s.state)){t='Order pending';d='An order was sent. The order history updates when IBKR reports a fill or cancellation.'}
  else if(low){t='Staying in cash';d=`The target is <strong>${money(target)}</strong>. One SPY share cost <strong>${money(s.close)}</strong> at the last close, ${money(s.close-target)} above the target.`}
@@ -457,13 +490,16 @@ function schedule(){
 }
 function prices(){
  if(!data.prices?.length)return panel('SPY price',empty('No verified data','Waiting for a market close.'));
- const end=data.prices.at(-1),cut=new Date(end.date+'T00:00:00Z');cut.setUTCMonth(cut.getUTCMonth()-({'1M':1,'3M':3,'6M':6,'1Y':12})[period]);
- const points=data.prices.filter(p=>p.date>=cut.toISOString().slice(0,10)),ch=100*(end.close/points[0].close-1);
- chartState={points,series:[['close','SPY','var(--plot-main)']],id:'price'};
- return `<section class="card chartCard"><div class="chartTools"><h2 class="label">SPY closing price</h2>${segments('period',['1M','3M','6M','1Y'],period)}</div>
- <div class="row wraprow"><strong class="price">${money(end.close)}</strong><span class="change ${tone(ch)}">${sign(ch)+pct(ch)} · ${period}</span></div>
- <div class="chartBox" tabindex="0" id="plot" role="img" aria-label="SPY closing prices from ${day(points[0].date)} to ${day(end.date)}. Use arrow keys to read values."></div>
- <div class="split"><small>Close · ${day(end.date,true)}</small><small>Market price only</small></div></section>`;
+ const m=verifiedClose(),series=m?[...data.prices,{date:m.date,close:m.close}]:data.prices;
+ const end=series.at(-1),cut=new Date(end.date+'T00:00:00Z');cut.setUTCMonth(cut.getUTCMonth()-({'1M':1,'3M':3,'6M':6,'1Y':12})[period]);
+ const points=series.filter(p=>p.date>=cut.toISOString().slice(0,10)),ch=100*(end.close/points[0].close-1);
+ const delta=m?100*(m.close/m.previous_close-1):ch;
+ chartState={points,extension:!!m,series:[['close','SPY','var(--plot-main)']],id:'price'};
+ return `<section class="card chartCard"><div class="chartTools"><h2 class="label">${m?"SPY close · "+day(m.date,true):"SPY closing price"}</h2>${segments('period',['1M','3M','6M','1Y'],period)}</div>
+ <div class="row wraprow"><strong class="price">${money(end.close)}</strong><span class="change ${tone(delta)}">${sign(delta)+pct(delta)} · ${m?'vs '+day(m.previous_date):period}</span></div>
+ ${m?`<div class="legend"><span><i></i>Pilot history</span><span class="marketKey">Separate close</span><span>${period} change ${sign(ch)+pct(ch)}</span></div>`:''}
+ <div class="chartBox" tabindex="0" id="plot" role="img" aria-label="SPY closing prices from ${day(points[0].date)} to ${day(end.date)}. ${m?'Latest point is separate from the pilot. ':''}Use arrow keys to read values."></div>
+ ${m?`<small>Market close verified ${stamp(m.verified_at)} Israel</small>`:`<div class="split"><small>Close · ${day(end.date,true)}</small><small>Market price only</small></div>`}</section>`;
 }
 function comparison(){
  const r=checked(),d=data.daily,p=data.pilot;
@@ -524,6 +560,11 @@ function draw(){
  series.forEach(([key,label,color],j)=>{
   const last=points.length-1,path=points.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p[key]).toFixed(2)).join(' ');
   if(!j&&last)plots+=`<path d="${path} L${x1} ${y1}H${x0}Z" fill="url(#area)"/>`;
+  if(chartState.extension&&last){
+   const join=path.lastIndexOf('L');
+   plots+=`<path d="${path.slice(0,join)}" stroke="${color}" stroke-linejoin="round" fill="none" stroke-width="2.4"/><path d="M${x(last-1)} ${y(points[last-1][key])} ${path.slice(join)}" stroke="var(--market)" stroke-dasharray="3 2" stroke-width="2.4"/><circle class="marketPoint" cx="${x(last)}" cy="${y(points[last][key])}" r="5" fill="var(--market)" stroke="var(--plot-bg)" stroke-width="2"/>`;
+   return;
+  }
   plots+=`<path d="${path}" stroke="${color}" stroke-dasharray="${j?'7 5':'none'}" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"/><circle cx="${x(last)}" cy="${y(points[last][key])}" r="4.3" fill="${color}" stroke="var(--plot-bg)" stroke-width="2"/>`;
  });
  box.innerHTML=`<svg class="chart" viewBox="0 0 ${w} ${h}" fill="var(--plot-label)" font-size="12" aria-hidden="true"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--plot-area)" stop-opacity=".41"/><stop offset="1" stop-color="var(--plot-area)" stop-opacity="0"/></linearGradient></defs>${lines+labels+plots}<g id="hoverMark"></g></svg><div id="tip" role="status" class="tip" hidden></div>`;
@@ -531,7 +572,7 @@ function draw(){
  function show(i){
   cursor=Math.min(points.length-1,Math.max(0,i));const a=x(cursor),p=points[cursor];
   $('hoverMark').innerHTML=`<path d="M${a} 5V${y1}" stroke="var(--plot-label)" stroke-dasharray="3 3"/>`+series.map(([key,,color])=>`<circle cx="${a}" cy="${y(p[key])}" r="4.5" stroke="var(--plot-bg)" stroke-width="1.5" fill="${color}"/>`).join('');
-  const tip=$('tip');tip.innerHTML='<strong>'+day(p.date,true)+'</strong><br>'+series.map(([key,label])=>label+' '+money(p[key])).join('<br>');tip.hidden=false;
+  const tip=$('tip');tip.innerHTML='<strong>'+day(p.date,true)+'</strong><br>'+series.map(([key,label])=>label+' '+money(p[key])).join('<br>')+(chartState.extension&&cursor===points.length-1?'<br>Separate market close':'');tip.hidden=false;
   const half=tip.offsetWidth/2;tip.style.left=Math.max(half,Math.min(w-half,a))+'px';
  }
  const hide=()=>{$('tip').hidden=true;$('hoverMark').replaceChildren()};
@@ -543,7 +584,7 @@ function render(){
  if(!data)return;
  chartState=null;
  $('nav').innerHTML=Object.entries(pages).map(([id,t])=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${icon(id)}${t}</button>`).join('');
- const screens={overview:()=>positions()+'<div class="grid">'+prices()+assessment()+signal()+schedule()+'</div>',performance:comparison,activity:activityView,rules};
+ const screens={overview:()=>(verifiedClose()?'':positions())+'<div class="grid">'+prices()+assessment()+signal()+schedule()+'</div>',performance:comparison,activity:activityView,rules};
  $('content').innerHTML=heading()+screens[page]();
  draw();
 }
@@ -564,7 +605,7 @@ const mount=$('loginBtn'), retry=$('retryLogin'), message=$('loginMessage');
 let loginStarted=false;
 function gate(msg='',canReload=false){
  generation++;
- data=chartState=null;
+ clearTimeout(expiryTimer);data=chartState=null;
  offline=false;
  page='overview';
  $('desk').hidden=true;
@@ -676,7 +717,8 @@ async function refresh(manual=false){
   const next=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
   if(before!==generation)return;
   if(next.version!==1||next.status?.live_orders_allowed!==false)throw Error();
-  data=next;offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
+  data=priceDelay(next.health)?{...next,status:{...next.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:next;
+  watchExpiry();offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
   if(manual)toast('Latest snapshot · '+stamp(data.generated_at));
  }catch(e){
   if(before!==generation)return;
@@ -718,7 +760,7 @@ async function start(){
 }
 window.addEventListener('pagehide',e=>{if(e.persisted)gate()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-lastLoad>60000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data){if(overdue())render();if(Date.now()-lastLoad>60000)refresh()}});
 setInterval(()=>{if(!document.hidden&&data&&Date.now()-lastLoad>240000)refresh()},60000);
 start();
 })();

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#f5f6fa">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VZ6Sg971A/AaV53ygf4fmv+KAN3KI5GOLFZPp32t8HU=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#0e1220">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wTw5lijV+5mKhaHQJ/OcMTOa0CmWL5BR/9O5Oh6TXFE=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Carry · Too Much Data</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236452de'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 21l7-7 5 5 11-11M6 29l7-7 5 5 11-11'/%3E%3C/svg%3E">
 <style>:root{--ink:#141b31;--muted:#606a80;--l:#e3e6ed;--bg:#f5f6fa;--p:#5943cf;--n:#0b795e;--dn:#b14053;--accent:#8973ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -30,6 +30,61 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
 .markets,.markets tbody,.markets tr,.markets td{display:block}.markets thead{clip-path:inset(50%);height:1px;width:1px;overflow:hidden;position:absolute}.markets tr{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px 5px;border-top:1px solid var(--l);padding:17px 0}.markets td,.markets td:last-child{padding:0;border:0;text-align:left;font-size:14px;font-weight:570}.markets td:first-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.markets td:first-child small{display:inline;font-size:13px;color:var(--ink);font-weight:630}.markets .symbol{color:var(--p);background:#f0efff;border-radius:7px;width:38px;text-align:center;font-weight:650;padding:4px 0;font-size:12px}.markets td:before{display:block;color:var(--muted);font-size:11px;line-height:1.5;font-weight:460}.markets td:nth-child(2):before{content:"Held"}.markets td:nth-child(3):before{content:"Plan"}.markets td:nth-child(4):before{content:"Rank"}.markets td:nth-child(5):before{content:"Model weight"}.markets td:nth-child(6):before{content:"12M carry"}.markets td:nth-child(7):before{content:"Last trade date"}.marketcard{padding-inline:18px}.marketcard .scroller{max-height:64vh;overscroll-behavior:contain}.markets td:last-child{font-size:13px}
 }
 @media(max-width:370px){.markets td:last-child{font-size:11px}.markets td:before{font-size:10px}.art{padding:23px 20px}.marketcard{padding-inline:12px}.art p{font-size:13px}}
+/* Carry shares the Paper Desk palette. SVG marks and legends use these same variables. */
+:root{
+ color-scheme:light;--surface:white;--plot-net:#614ada;--plot-gross:#0c8069;--plot-stress:#ba445f;
+ --plot-grid:#e6e9f2;--plot-zero:#a6afc3;--plot-label:#5b6781;--plot-cross:#8892ab;
+ -webkit-text-size-adjust:100%;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#0e1220;--surface:#181e30;--ink:#f2f5ff;--muted:#b4bed8;--l:#333c55;
+ --p:#bdafff;--n:#6ee5c1;--dn:#ff9eb3;--accent:#a695ff;
+ --tint:#312c54;--neutral:#252e44;--track:#353b58;--soft:#2b344c;
+ --plot-net:#c3b7ff;--plot-gross:#61e5cd;--plot-stress:#ffaabc;
+ --plot-grid:#36425e;--plot-zero:#7886a5;--plot-label:#bfcae5;--plot-cross:#aab9dc;
+}
+[data-theme=dark] .night-icon,[data-theme=light] .day-icon{display:none}
+.tool{width:38px;height:38px}
+[data-theme=dark] header{background:#121728}
+[data-theme=dark] body{background:radial-gradient(880px 520px at 12% 0,#2e2a634d,transparent),radial-gradient(920px 700px at 98% 100%,#192e523b,transparent)}
+[data-theme=dark] #gate,[data-theme=dark] .card,[data-theme=dark] select{background:var(--surface)}
+[data-theme=dark] #gate{box-shadow:0 24px 78px #02041060}
+[data-theme=dark] .art{background:radial-gradient(90% 96% at 87% 78%,#423982,transparent 70%),linear-gradient(146deg,#1a2347,#241d50)}
+[data-theme=dark] .iconwell,[data-theme=dark] .sim,[data-theme=dark] .key.active{background:var(--tint);color:#cec5ff}
+[data-theme=dark] .primary{background:#c3b7ff;color:#18132e}
+[data-theme=dark] .primary:hover{background:#d3caff}
+[data-theme=dark] .tool,[data-theme=dark] .other{color:#c3cde5}
+[data-theme=dark] .other:hover,[data-theme=dark] .tool:hover{color:var(--p)}
+[data-theme=dark] .tool:hover,[data-theme=dark] .key:hover,[data-theme=dark] .tab,[data-theme=dark] .markets tr:hover td{background:var(--neutral)}
+[data-theme=dark] .tab button.active{background:#414c6b;box-shadow:0 1px 4px #06071044;color:var(--ink)}
+[data-theme=dark] .card{box-shadow:0 4px 14px #04061926}
+[data-theme=dark] .primarycard{background:linear-gradient(125deg,#312b62,#27264d);border-color:#504989}
+[data-theme=dark] .primarycard small,[data-theme=dark] .primarycard .tag{color:#d7d1ff}
+[data-theme=dark] .primarycard:after{opacity:.85}
+[data-theme=dark] .kv,[data-theme=dark] .markets td,[data-theme=dark] .markets th{border-color:var(--soft)}
+[data-theme=dark] .ok{color:#79ebc9;background:#123c38}
+[data-theme=dark] .notice,[data-theme=dark] .caution{color:#ffd18a;background:#442f1c}
+[data-theme=dark] .notice.mild{background:var(--tint);color:#d3ccff}
+[data-theme=dark] .notice.urgent{background:#452736;color:#ffb4c5}
+[data-theme=dark] .meter i{background:var(--track)}
+[data-theme=dark] .meter .filled{background:var(--accent)}
+[data-theme=dark] .symbol{color:var(--ink)}
+[data-theme=dark] .bars:before{background:#697796}
+[data-theme=dark] .bars i:first-child{color:#fa8faa}
+[data-theme=dark] .bars i:last-child{color:#a995ff}
+[data-theme=dark] .tip,[data-theme=dark] #toast{background:#303b5a;color:var(--ink);border:1px solid #515f80;box-shadow:0 5px 18px #02040f55}
+[data-theme=dark] :focus-visible{outline-color:#ccbeff}
+@media(max-width:920px){.head{column-gap:8px}.tools{gap:5px}.tool{width:36px;height:36px}}
+@media(max-width:740px){
+ .head{column-gap:4px}.actions{flex-wrap:wrap;row-gap:5px}
+ [data-theme=dark] .markets .symbol{background:var(--tint);color:#d0c6ff}
+ .markets .bars{display:grid;width:min(74px,19vw);margin:4px 0 0;height:8px}
+ .markets .bars:before{height:10px}.markets .bars i{height:5px}
+ .markets td:nth-child(5){display:flex;flex-direction:column;align-items:flex-start}
+ .markets td:nth-child(5) .bars{order:2}
+}
+@media(max-width:420px){.brand{font-size:15px;gap:6px}.brand svg{width:28px;height:28px}.tools>.other{margin-right:1px}}
+@media(max-width:389px){.tools>.other{display:none}}
 </style>
 </head>
 <body>
@@ -37,6 +92,8 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
 <symbol id="mark" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6755e7"/><path d="M7 20l6-6 5 5L28 9M7 28l6-6 5 5 10-10" stroke="white" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v1.5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
 <symbol id="sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></symbol>
 <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -46,7 +103,7 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
 <header><div class="shell head">
 <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span>Too Much Data</span></div>
 <nav id="nav" hidden aria-label="Carry sections"><button data-page="overview">Overview</button><button data-page="markets">Markets</button><button data-page="backtest">Backtest</button></nav>
-<div class="tools"><a href="/paper/" class="other">Paper desk <svg class="ico"><use href="#arrow"/></svg></a><button class="tool" title="Refresh snapshot" aria-label="Refresh snapshot" id="refresh" hidden><svg class="ico"><use href="#sync"/></svg></button><button class="tool" id="logout" aria-label="Sign out" title="Sign out" hidden><svg class="ico"><use href="#exit"/></svg></button></div>
+<div class="tools"><a href="/paper/" class="other">Paper desk <svg class="ico"><use href="#arrow"/></svg></a><button type="button" class="tool" id="appearance" title="Switch to light mode" aria-label="Dark mode" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#sun" class="day-icon"/><use href="#moon" class="night-icon"/></svg></button><button class="tool" title="Refresh snapshot" aria-label="Refresh snapshot" id="refresh" hidden><svg class="ico"><use href="#sync"/></svg></button><button class="tool" id="logout" aria-label="Sign out" title="Sign out" hidden><svg class="ico"><use href="#exit"/></svg></button></div>
 </div></header>
 <main class="shell">
 <section id="gate">
@@ -61,6 +118,19 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
 <script>'use strict';
 (()=>{
 const $=id=>document.getElementById(id), api='https://tmd-carry.pages.dev/carry', storage='tmd.carry.v1', topNode=$('desk');
+const themeKey='tmd.carry.theme',themeButton=$('appearance');
+function setTheme(value){
+ const dark=value!=='light';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#0e1220':'#f5f6fa';
+ themeButton.title=dark?'Switch to light mode':'Switch to dark mode';
+ themeButton.setAttribute('aria-pressed',String(dark));
+}
+try{setTheme(localStorage.getItem(themeKey))}catch{setTheme('dark')}
+themeButton.onclick=()=>{
+ setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+ try{localStorage.setItem(themeKey,document.documentElement.dataset.theme)}catch{}
+};
 const markets={CL:'Crude oil',NG:'Natural gas',RB:'Gasoline',HO:'Heating oil',GC:'Gold',SI:'Silver',HG:'Copper',ZC:'Corn',ZS:'Soybeans',ZW:'Wheat',LE:'Live cattle',HE:'Lean hogs'};
 const pageTitle={overview:'Carry',markets:'Markets',backtest:'Backtest'}, descriptions={overview:'Commodity futures · 12 markets · Monthly ranking',markets:'Paper positions and the archived model portfolio',backtest:'Whole contracts · One-session execution delay · Historical simulation'};
 const icon=s=>`<svg class="ico" aria-hidden="true"><use href="#${s}"/></svg>`;
@@ -85,7 +155,7 @@ function waves(){
 }
 waves();
 let data,page='overview',period=0,variant='net',sort='rank',offline=false,loading=false,attempt=0,expiry,toastTimer,lastRead=0,chartObserver,validUntil=0;
-const colors={net:'#614ada',gross:'#14876d',stress:'#c75771'};
+const colors={net:'var(--plot-net)',gross:'var(--plot-gross)',stress:'var(--plot-stress)'};
 let edgeStale=true,ageTimer;
 const ageLimit=()=>Date.parse(data.checked_at)+900000;
 const stale=()=>offline||edgeStale||Date.now()>=ageLimit()||Date.parse(data.generated_at)>Date.now()+30000;
@@ -177,14 +247,14 @@ function plot(){
  let bottom=Math.floor(lo/step)*step,top=Math.ceil(hi/step)*step;if(top<=bottom)top=bottom+step;
  const x=i=>9+(w-64)*i/n,y=v=>12+(h-42)*(top-v)/(top-bottom);
  let guides='',path=pts.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
- for(let z=bottom;z<=top+1e-6;z+=step){guides+=`<path d="M9 ${y(z)}H${w-55}" stroke="${Math.abs(z)<.00001?'#b8bed1':'#e9ebf1'}" stroke-dasharray="${Math.abs(z)<.00001?'4 4':'none'}"/><text x="${w-2}" y="${y(z)+4}" font-size="11" fill="#727b91" text-anchor="end">${pct(Math.abs(z)<1e-7?0:z,Math.abs(z*100-Math.round(z*100))>.001?1:0)}</text>`}
+ for(let z=bottom;z<=top+1e-6;z+=step){guides+=`<path d="M9 ${y(z)}H${w-55}" stroke="${Math.abs(z)<.00001?'var(--plot-zero)':'var(--plot-grid)'}" stroke-dasharray="${Math.abs(z)<.00001?'4 4':'none'}"/><text x="${w-2}" y="${y(z)+4}" font-size="11" fill="var(--plot-label)" text-anchor="end">${pct(Math.abs(z)<1e-7?0:z,Math.abs(z*100-Math.round(z*100))>.001?1:0)}</text>`}
  const ticks=Math.min(n,Math.max(2,Math.floor((w-60)/94)));
- for(let i=0;i<=ticks;i++){const j=Math.round(i*(n-1)/ticks);guides+=`<text x="${i===0?9:x(j+1)}" y="${h-5}" text-anchor="${!i?'start':i===ticks?'end':'middle'}" font-size="11" fill="#727b91">${month(labels[j]).replace(' 20',' ’')}</text>`}
+ for(let i=0;i<=ticks;i++){const j=Math.round(i*(n-1)/ticks);guides+=`<text x="${i===0?9:x(j+1)}" y="${h-5}" text-anchor="${!i?'start':i===ticks?'end':'middle'}" font-size="11" fill="var(--plot-label)">${month(labels[j]).replace(' 20',' ’')}</text>`}
  const col=colors[variant];
  c.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${col}" stop-opacity=".2"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${guides}
  <path d="${path}L${x(n)} ${y(bottom)}L9 ${y(bottom)}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
- <circle cx="${x(n)}" cy="${y(pts[n])}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>
- <g id="cursor" opacity="0"><path stroke="#969ab1" stroke-dasharray="4 3" d="M0 8V${h-30}"/><circle r="5" fill="${col}" stroke="white" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
+ <circle cx="${x(n)}" cy="${y(pts[n])}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>
+ <g id="cursor" opacity="0"><path stroke="var(--plot-cross)" stroke-dasharray="4 3" d="M0 8V${h-30}"/><circle r="5" fill="${col}" stroke="var(--surface)" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
  const q=c.querySelector('.tip'),cur=$('cursor');let selected=n;
  function show(i){
   selected=Math.max(1,Math.min(n,i));cur.setAttribute('transform','translate('+x(selected)+' 0)');cur.setAttribute('opacity','1');cur.lastElementChild.setAttribute('cy',y(pts[selected]));
