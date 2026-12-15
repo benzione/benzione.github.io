@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-So+P69ytsI0RCl3iRzISWVUZS42UbpBKLmnPxRXYwkc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFB+sx9WPgP69rfU+sv+QKt4WfmDcWbWQIOWQJJvZYA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{
  color-scheme:light;
@@ -341,6 +341,16 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  .broker dd{margin-top:2px}
  .brokerCounts dd{font-size:1.1rem}
 }
+
+.brokerTime{display:flex;align-items:baseline;justify-content:space-between;gap:3px 14px;flex-wrap:wrap;line-height:1.45;font-size:.87rem;color:var(--muted)}
+.brokerTime time{font-weight:560;color:var(--ink)}
+.brokerWarning{margin-top:12px;background:var(--warn-bg);color:var(--warn);padding:10px 14px;font-size:.87rem;line-height:1.5;border-radius:10px}
+.brokerWarning b{font-weight:620}
+.brokerNote{line-height:1.45}
+@media(max-width:600px){
+ .brokerTime,.brokerWarning{font-size:.8rem}.brokerTitle .pill{font-size:.75rem;padding:5px 8px}
+ .brokerTime span{display:block}.brokerWarning{margin-top:10px}
+}
 </style>
 </head>
 <body>
@@ -466,7 +476,7 @@ function verifiedClose(){
     prices.some(p=>!p||!dateOK(p.date)||p.date>m.previous_date))return null;
  return m;
 }
-// Keep this single Gateway read out of the pilot's ledger, price series and statistics.
+// Keep scheduled Gateway checks out of the pilot's ledger, price series and statistics.
 let broker=null;
 const savedAfter=15*60*1000,hideAfter=24*60*60*1000;
 function brokerRead(b,now){
@@ -486,20 +496,23 @@ function brokerPanel(){
  if(!broker)return '';
  const {item:b,at}=broker,age=Date.now()-at;
  if(age<0||age>=hideAfter){broker=null;return ''}
- const saved=offline||age>=savedAfter;
+ const disconnected=offline||globalThis.navigator?.onLine===false;
+ const saved=disconnected||age>=savedAfter;
+ const delay=disconnected?'The dashboard could not refresh.':'No newer Gateway check has reached the dashboard in 15 minutes.';
  const when=zoned(b.as_of,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
  const figure=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
  const units=n=>Math.abs(n)<1e-8?String(n):fmt(n,{maximumFractionDigits:20});
  const executionPrice=n=>n<1e-8?'$'+String(n):fmt(n,{style:'currency',currency:'USD',maximumFractionDigits:20});
  const rows=(title,list,detail)=>list.length?`<details ${list.length<=3?'open':''}><summary>${title} (${list.length})</summary><ul>${list.map(r=>`<li><strong>${esc(r.symbol)}</strong><span>${detail(r)}</span></li>`).join('')}</ul></details>`:'';
  return `<section class="card broker" aria-labelledby="accountTitle">
- <div class="split brokerTitle"><h2 id="accountTitle">IBKR paper account</h2><span class="pill ${saved?'warn':''}" role="status">${saved?'Saved snapshot':'Snapshot'}</span></div>
- <small class="brokerTime">Read-only Gateway check · <time datetime="${b.as_of}">${when} Israel</time></small>
+ <div class="split brokerTitle"><h2 id="accountTitle">IBKR paper account</h2><span class="pill ${saved?'warn':'ok'}" role="status"><i class="dot"></i>${saved?'Saved snapshot':'Checked'}</span></div>
+ <div class="brokerTime"><span>Last checked <time datetime="${b.as_of}">${when} Israel</time></span><span>Read-only Gateway checks every 15 minutes</span></div>
+ ${saved?`<div class="brokerWarning" role="alert"><b>${delay}</b> These account figures may have changed. They disappear 24 hours after the last check.</div>`:''}
  <div class="brokerStats">
  <dl class="brokerBalances">${figure('Net liquidation',money(b.net_liquidation))}${figure('Total cash',money(b.cash))}</dl>
  <dl class="brokerCounts">${figure('Positions',fmt(b.positions.length))}${figure('Recent fills',fmt(b.fills.length))}${figure('Open orders',fmt(b.open_orders))}</dl>
  </div>
- <small class="brokerNote">Recent fills include only those returned by Gateway.</small>
+ <small class="brokerNote">Recent fills include only executions returned by Gateway at the last check. The SPY pilot has its own history below.</small>
  ${rows('Positions',b.positions,r=>'Quantity '+units(r.quantity))}
  ${rows('Recent fills',b.fills,r=>r.side+' '+units(r.quantity)+' at '+executionPrice(r.price))}
  </section>`;
@@ -615,7 +628,7 @@ function rules(){
  ['When does the pilot trade?','A trading decision is possible only on a US exchange session from 09:10 to just before 09:25 New York time. The Mac is scheduled to check at 16:15 Israel time during this pilot. It never makes up a missed opening.'],
  ['How are the shares chosen?','Each positive SPY total return over 3, 6 and 12 months contributes one third of the target. At launch and monthly reviews, changes round toward zero whole shares. A full or zero target is checked daily. Buys must fit settled cash and a $2 fee reserve.'],
  ['What happens after an order?','Regular-hours DAY limit orders can fill in part, fill later, or expire. The buy limit is at most 102% of the prior close. The sell limit is at least 98%. Uncertain order status blocks further submissions until reconciled.'],
- ['How current is this dashboard?','The Mac normally sends a read-only snapshot every 15 minutes. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. Google sign-in and the last Cloudflare snapshot remain available while the Mac sleeps. New checks and fresh data require the Mac to be online.'],
+ ['How current is this dashboard?','The Mac is scheduled to check the paper account through IB Gateway every 15 minutes. While open, the dashboard checks for saved updates automatically. Refreshing this page only retrieves the latest saved results. Account figures disappear when the check is 24 hours old. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. Google sign-in and the last Cloudflare snapshot remain available while the Mac sleeps. New checks and fresh data require the Mac to be online.'],
  ['What does this measure?','This pilot tests execution in a simulator. Gains are changes in account value, not monthly payouts. The comparison excludes taxes, currency conversion, interest and withdrawals. Two months of paper results cannot establish dependable income.']
  ];
  return `<div class="grid"><div class="stack">${panel('How it works',questions.map(([q,a],i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join(''))}${signal()}</div><div class="stack">${panel('Pilot limits',kv('Simulated capital',money(p.capital))+kv('First session',day(p.first,true))+kv('Exit only from',day(p.exit_from,true))+kv('Final session',day(p.last,true))+kv('Maximum shares',p.max_shares)+kv('Live trading','Disabled'))}${risk()}${schedule()}</div></div>`;
@@ -801,7 +814,7 @@ async function refresh(manual=false){
   broker=brokerRead(account,Date.now());
   data=priceDelay(pilot.health)?{...pilot,status:{...pilot.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:pilot;
   watchExpiry();offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
-  if(manual)toast('Pilot snapshot · '+stamp(data.generated_at));
+  if(manual)toast(broker&&page==='overview'?'Last Gateway check · '+stamp(broker.item.as_of)+' Israel':'Pilot snapshot · '+stamp(data.generated_at));
  }catch(e){
   if(before!==generation)return;
   if(e.status===401||e.status===403){drop('session');await signIn('Your session ended. Please sign in again.')}
@@ -840,9 +853,11 @@ async function start(){
   gate('Allow session storage in Safari or Chrome, then reload to sign in.',true);
  }
 }
+window.addEventListener('offline',()=>{if(data){offline=true;render();watchExpiry()}});
+window.addEventListener('online',()=>{if(data&&!document.hidden)refresh()});
 window.addEventListener('pagehide',e=>{if(e.persisted)gate()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data){if(overdue()||broker){render();watchExpiry()}if(Date.now()-lastLoad>60000)refresh()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data){if(overdue()||broker){render();watchExpiry()}if(offline||Date.now()-lastLoad>60000)refresh()}});
 setInterval(()=>{if(!document.hidden&&data&&Date.now()-lastLoad>240000)refresh()},60000);
 start();
 })();

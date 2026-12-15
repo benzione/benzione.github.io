@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0e1220">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wTw5lijV+5mKhaHQJ/OcMTOa0CmWL5BR/9O5Oh6TXFE=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UgkWO+alKzI2xUaT+B2uWJ/N7iZu3+bwKz5gMGZtsi0=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Carry · Too Much Data</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236452de'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 21l7-7 5 5 11-11M6 29l7-7 5 5 11-11'/%3E%3C/svg%3E">
 <style>:root{--ink:#141b31;--muted:#606a80;--l:#e3e6ed;--bg:#f5f6fa;--p:#5943cf;--n:#0b795e;--dn:#b14053;--accent:#8973ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -85,6 +85,29 @@ footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer spa
 }
 @media(max-width:420px){.brand{font-size:15px;gap:6px}.brand svg{width:28px;height:28px}.tools>.other{margin-right:1px}}
 @media(max-width:389px){.tools>.other{display:none}}
+.trialBody{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;align-items:stretch}
+.trialResult{padding:18px 20px;background:var(--trial-bg);border-radius:13px;min-width:0}
+:root{--trial-bg:#f4f4fc}
+[data-theme=dark]{--trial-bg:#202840}
+.trialResult h3{font-size:24px;letter-spacing:-.7px;margin-top:7px}
+.trialResult p{color:var(--ink);font-size:14px;line-height:1.55;margin-top:10px}
+.trialResult small{display:block;margin-top:14px;font-size:12px}
+.trialReturns{display:flex;flex-wrap:wrap;gap:10px 24px;margin:10px 0 0}
+.trialReturns dt{font-size:12px;color:var(--muted)}
+.trialReturns dd{font-weight:625;font-size:22px;letter-spacing:-.65px;margin:2px 0 0;overflow-wrap:anywhere}
+.trialDetails{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.trialDetails .kv{flex-direction:column;gap:4px;align-items:start;justify-content:center;padding-block:10px}
+.trialDetails .kv:nth-last-child(-n+2){border-bottom:0}
+.trialDetails .kv b{text-align:left;font-size:15px}
+@media(max-width:820px){
+ .trialBody{grid-template-columns:1fr;gap:6px;margin-top:14px}
+ .trialResult{padding:14px}.trialResult h3{font-size:21px}
+ .trialDetails{gap:0 12px}.trialDetails .kv{padding:10px 0;font-size:12px}
+ .trialDetails .kv b{font-size:14px}
+ .trialReturns{gap:8px 15px}.trialReturns dd{font-size:19px}
+ .trialResult small{line-height:1.6}
+}
+@media(max-width:425px){.trialReturns{display:grid;gap:3px}.trialReturns>div{display:flex;align-items:center;justify-content:space-between;gap:12px}}
 </style>
 </head>
 <body>
@@ -179,7 +202,7 @@ function safety(){
 }
 function source(){
  let d=data,s=d.shadow,n=d.positions.filter(p=>p.expiry<d.checked_at.slice(0,10)).length;
- return `<section class="card"><div class="line"><h2>Forward study</h2>${chip(s.through>s.marked_through||s.skipped?'Incomplete':'Marked',s.through>s.marked_through||s.skipped?'caution':'ok')}</div>
+ return `<section class="card"><div class="line"><h2>Archived forward study</h2>${chip(s.through>s.marked_through||s.skipped?'Incomplete':'Marked',s.through>s.marked_through||s.skipped?'caution':'ok')}</div>
  <div class="rows">${kv('Last source processed',day(s.through))}${kv('Last complete valuation',day(s.marked_through))}${kv('Valued days',s.days)}${kv('Skipped batches',s.skipped)}</div>
  ${n?info('Valuation gap',`${n} of 12 tracked contracts have expired. Current quotes cannot replace missing prices for expired holdings.`):''}
  <div class="line">${link('See all 12 markets','markets')}</div></section>`;
@@ -214,7 +237,7 @@ function series(){
 function chartCard(wide){
  if(!data.history)return '<section class="card">Historical results unavailable.</section>';
  const h=data.history,s=series(),cost={gross:'Before costs',net:'After '+h.cost_bps+' bps',stress:'After '+h.stress_bps+' bps'};
- return `<section class="card ${wide?'wide':''}"><div class="line"><h2>Simulated return</h2><div class="tab" aria-label="Chart range">
+ return `<section class="card ${wide?'wide':''}"><div class="line"><h2>Historical simulation</h2><div class="tab" aria-label="Chart range">
  ${[[12,'1Y'],[36,'3Y'],[60,'5Y'],[0,'All']].map(([n,t])=>`<button data-period="${n}" aria-pressed="${n===period}" class="${n===period?'active':''}">${t}</button>`).join('')}</div></div>
  <div class="line charthead"><div><div class="figure">${pct(s.net,2,true)}</div><small>${month(s.labels[0])} – ${month(h.end)} · Historical</small></div>
  <div class="keys">${['gross','net','stress'].map(v=>`<button class="key ${variant===v?'active':''}" aria-pressed="${variant===v}" data-variant="${v}"><i style="background:${colors[v]}"></i>${cost[v]}</button>`).join('')}</div></div>
@@ -270,7 +293,7 @@ function render(){
  chartObserver?.disconnect();
  $('gate').hidden=true;for(let k of ['logout','nav','refresh','desk'])$(k).hidden=false;
  for(let b of $('nav').children){b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
- const h=page==='markets'?rankTable()+'<div class="split">'+source()+checks()+'</div>':page==='backtest'?analyses():cards()+'<div class="grid">'+chartCard(false)+safety()+'</div><div class="split">'+source()+checks()+'</div>';
+ const h=page==='markets'?rankTable()+'<div class="split">'+source()+checks()+'</div>':page==='backtest'?analyses():cards()+trialPanel()+'<div class="grid">'+chartCard(false)+safety()+'</div><div class="split">'+source()+checks()+'</div>';
  topNode.innerHTML=preface()+'<div class="stack" style="margin-top:'+(stale()?16:0)+'px">'+h+'</div>';
  if($('sort'))$('sort').onchange=e=>{sort=e.target.value;render();$('sort').focus({preventScroll:true})};
  if($('chart')){plot();chartObserver=new ResizeObserver(plot);chartObserver.observe($('chart'))}
@@ -338,10 +361,96 @@ function validSnapshot(d) {
 }
 
 return validSnapshot;})();
+// A distinct, observational test. Keep these fields out of the broker snapshot,
+// archived positions and backtest. Only render validated public aggregates.
+let trial=null;
+const trialLabels=Object.freeze({
+ AWAITING_BASELINE:'Awaiting baseline',COLLECTING_UNSCORED:'Collecting',HOLD:'On hold',ENDED_UNSCORED:'Ended'
+});
+const trialReasons=Object.freeze({
+ SOURCE_INCOMPLETE:'The source is incomplete.',INVALID_SOURCE:'The source failed validation.',
+ MISSING_HELD:'A price for a tracked contract is missing.',NO_COMMON_MARK:'No common valuation date was available.',
+ EXPIRED:'A tracked contract expired.',MONTH_GAP:'A month is missing from the sequence.',
+ FORMATION_INCOMPLETE:'The next portfolio could not be formed.',INVALID_MARK:'A closing price failed validation.'
+});
+function validTrial(t,now=Date.now()){
+ const names='version status started_at_utc source_date last_mark_date baseline_date complete_mark_days missing_source_days rolls gross_return base_net_return stress_net_return cumulative_turnover base_cost_bps stress_cost_bps held earliest_expiry evaluation_end orders_authorized reason'.split(' ');
+ const isDay=v=>typeof v==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ const count=v=>Number.isSafeInteger(v)&&v>=0;
+ const started=t?.started_at_utc;
+ if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).length!==names.length||!names.every(k=>Object.hasOwn(t,k))
+    ||t.version!==2||t.orders_authorized!==false||t.held!==12||t.base_cost_bps!==2||t.stress_cost_bps!==5
+    ||typeof t.status!=='string'||!Object.hasOwn(trialLabels,t.status)
+    ||(t.status==='HOLD'?typeof t.reason!=='string'||!Object.hasOwn(trialReasons,t.reason):t.reason!==null)
+    ||typeof started!=='string'||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(started)
+    ||!Number.isFinite(Date.parse(started))||new Date(started).toISOString()!==started.slice(0,-1)+'.000Z'
+    ||Date.parse(started)>now+30000||t.evaluation_end!=='2027-09-30'
+    ||![t.source_date,t.last_mark_date,t.earliest_expiry].every(isDay)
+    ||t.last_mark_date>=t.source_date||t.last_mark_date>=t.earliest_expiry
+    ||t.last_mark_date>t.evaluation_end||started.slice(0,10)>t.evaluation_end
+    ||t.source_date>new Date(now+30000).toISOString().slice(0,10)
+    ||![t.complete_mark_days,t.missing_source_days,t.rolls].every(count)
+    ||!Number.isFinite(t.cumulative_turnover)||t.cumulative_turnover<0)return false;
+ const returns=[t.gross_return,t.base_net_return,t.stress_net_return];
+ if(!returns.every(v=>Number.isFinite(v*100)&&typeof v==='number')||
+    (!t.complete_mark_days&&returns.some(v=>v!==0)))return false;
+ if(t.baseline_date===null)return t.complete_mark_days===0&&t.status!=='COLLECTING_UNSCORED';
+ return isDay(t.baseline_date)&&t.baseline_date>started.slice(0,10)&&t.baseline_date<=t.last_mark_date
+    &&t.status!=='AWAITING_BASELINE'&&(t.complete_mark_days===0)===(t.baseline_date===t.last_mark_date)
+    &&t.complete_mark_days<=(Date.parse(t.last_mark_date)-Date.parse(t.baseline_date))/86400000;
+}
+function splitSnapshot(envelope){
+ if(!envelope||typeof envelope!=='object'||Array.isArray(envelope))throw Error();
+ const {forward_test:extra,...next}=envelope;
+ if(!validSnapshot(next)||next.history&&next.history.end<'2018-01')throw Error();
+ if(!Object.hasOwn(envelope,'forward_test'))return {next,test:null};
+ if(!validTrial(extra))throw Error();
+ if(trial&&(extra.started_at_utc!==trial.started_at_utc||
+    extra.source_date<trial.source_date||extra.last_mark_date<trial.last_mark_date||
+    (trial.baseline_date!==null&&extra.baseline_date!==trial.baseline_date)||
+    extra.complete_mark_days<trial.complete_mark_days||extra.missing_source_days<trial.missing_source_days||
+    extra.rolls<trial.rolls||extra.cumulative_turnover<trial.cumulative_turnover||
+    (trial.status==='ENDED_UNSCORED'&&extra.status!==trial.status)))throw Error();
+ return {next,test:extra};
+}
+function trialPanel(){
+ const t=trial;
+ if(!t)return '';
+ const valued=t.baseline_date!==null&&t.complete_mark_days>0&&t.last_mark_date>t.baseline_date;
+ const onHold=t.status==='HOLD', ended=t.status==='ENDED_UNSCORED';
+ const status=chip(trialLabels[t.status],onHold||stale()?'caution':'sim');
+ const intro=onHold?trialReasons[t.reason]:ended?'The observation period has closed.':
+  !t.baseline_date?'The first complete set of closing prices will establish the baseline.':
+  !valued?'The baseline is set. The next complete set of closing prices will give the first return.':
+  'Returns cover only dates with a complete set of closing prices.';
+ const metric=(name,value)=>`<div><dt>${name}</dt><dd class="${style(value)}">${pct(value,2,true)}</dd></div>`;
+ const returns=valued?`<dl class="trialReturns">
+  ${metric('Before costs',t.gross_return)}${metric('After 2 bps',t.base_net_return)}${metric('After 5 bps',t.stress_net_return)}
+ </dl>`:'';
+ return `<section class="card trial" aria-labelledby="trialTitle">
+  <div class="line"><h2 id="trialTitle">Simulated forward test</h2>${status}</div>
+  <p class="sub">12 contracts · No orders · Separate from the archived study and backtest</p>
+  <div class="trialBody">
+   <div class="trialResult"><div class="tag">${valued?'Cumulative simulated returns':'Simulated returns'}</div>
+    ${valued?returns:'<h3>Not yet valued</h3>'}
+    <p>${intro}${onHold&&valued?' Figures stop at the last complete valuation.':''}</p>
+    <small>Started ${day(t.started_at_utc)} · Evaluation ends ${day(t.evaluation_end)}</small>
+   </div>
+   <div class="trialDetails">
+    ${kv('Baseline',t.baseline_date?day(t.baseline_date):'—')}
+    ${kv('Last valuation',valued?day(t.last_mark_date):'—')}
+    ${kv('Last source',day(t.source_date))}
+    ${kv('Valued days',t.complete_mark_days)}
+    ${kv('Skipped batches',t.missing_source_days)}
+    ${kv('Rebalances',t.rolls)}
+   </div>
+  </div></section>`;
+}
+
 const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function message(text){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
 function gate(s,again=false){
- chartObserver?.disconnect();clearTimeout(ageTimer);data=null;topNode.replaceChildren();clearTimeout(expiry);
+ chartObserver?.disconnect();clearTimeout(ageTimer);trial=null;data=null;topNode.replaceChildren();clearTimeout(expiry);
  for(const id of ['nav','desk','refresh','logout','toast'])$(id).hidden=true;
  $('gate').hidden=false;$('note').textContent=s;$('retry').hidden=!again;$('google').replaceChildren();
 }
@@ -394,11 +503,11 @@ async function refresh(manual=false){
  const token=getToken();if(!token)return clearAndReload('Sign in to view Carry.');
  const start=attempt;loading=true;$('refresh').disabled=true;$('refresh').classList.add('spin');
  try{
-  const {snapshot:next,aged}=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
+  const {snapshot:envelope,aged}=await request('/snapshot',{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.tmd.carry-v2+json'}});
   if(start!==attempt)return;
-  if(!validSnapshot(next)||next.history&&next.history.end<'2018-01')throw Error();
+  const {next,test}=splitSnapshot(envelope);
   if(data&&(next.checked_at<data.checked_at||next.generated_at<data.generated_at))throw Error();
-  data=next;edgeStale=aged;offline=false;lastRead=Date.now();render();scheduleAge();
+  data=next;trial=test;edgeStale=aged;offline=false;lastRead=Date.now();render();scheduleAge();
   if(manual)message('Snapshot created '+time(data.generated_at)+' · Israel');
  }catch(e){
   if(start!==attempt)return;
