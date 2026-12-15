@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#f5f6fa">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z7pvIwQBbU41yWXrttsfCcLHR+RxvOXhW1PiXZJGt/w=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-carry.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Carry · Too Much Data</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%236452de'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 21l7-7 5 5 11-11M6 29l7-7 5 5 11-11'/%3E%3C/svg%3E">
+<style>:root{--ink:#141b31;--muted:#606a80;--l:#e3e6ed;--bg:#f5f6fa;--p:#5943cf;--n:#0b795e;--dn:#b14053;--accent:#8973ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{min-height:100svh;display:flex;flex-direction:column}button,select,a{font:inherit;color:inherit}a{text-decoration:none}button,a,select{cursor:pointer;-webkit-tap-highlight-color:transparent}button{background:none;border:0;padding:0}button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #9989ef;outline-offset:4px}button:disabled{cursor:wait;opacity:.6}[hidden]{display:none!important}
+.shell{width:min(1192px,92%);margin-inline:auto}header{background:white;border-bottom:1px solid var(--l)}.head,.tools,.brand,.other,nav,.line,.actions,.tags,.tab,.sectionhead,footer,footer span,.flag,.key{display:flex;align-items:center}.head,.line,.sectionhead,footer{justify-content:space-between}.head{min-height:76px;gap:16px}.brand{font-weight:720;letter-spacing:-.7px;font-size:19px;gap:10px}.brand svg{width:35px;height:35px}.ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}.other,.tool{color:#4d5670;font-size:13px;font-weight:550;gap:4px}.tools{gap:12px}.tool,.iconwell{display:grid;place-items:center}.tool{width:36px;height:36px;border-radius:10px;border:1px solid var(--l)}.tools>.other{margin-right:10px}.other:hover,.tool:hover{color:var(--p)}.tool:hover,.key:hover{background:#f6f4ff}.other .ico{width:15px}nav{align-self:stretch;gap:25px}nav button{color:var(--muted);font-weight:560;font-size:14px;position:relative;height:100%}nav button.active,nav button:hover{color:var(--p)}nav button.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--p);border-radius:6px 6px 0 0}
+main{flex:1}main:has(#gate:not([hidden])){display:flex;align-items:center;justify-content:center}
+#gate{display:grid;grid-template-columns:1.15fr 1fr;width:min(1040px,100%);min-height:536px;margin:46px auto;box-shadow:0 18px 68px #1522580d,0 2px 6px #15225806;background:white;border-radius:28px;overflow:hidden;border:1px solid var(--l)}
+.art{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:54px 52px 35px;background:radial-gradient(110% 90% at 90% 72%,#42337d 0%,transparent 67%),linear-gradient(145deg,#151832,#211a4b 85%);color:white}.arttype{z-index:2}.eyebrow,.artfoot,.tag{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650}.art .eyebrow{color:#c5bcff}.art h1{font-size:clamp(76px,8vw,108px);letter-spacing:-.078em;line-height:1.1;font-weight:620;margin:14px 0 17px}.art h1 span{color:#b7a6ff}.art p{color:#e3e0f7;font-size:17px;line-height:1.6;letter-spacing:-.25px}.artfoot{display:flex;justify-content:space-between;font-size:10px;z-index:2;color:#e0ddfd}.art #waves{position:absolute;inset:auto 0 0;z-index:1;height:61%}.art svg{width:100%;height:100%}
+.entry{display:grid;place-items:center;padding:36px}.pad{max-width:316px;width:100%}.iconwell{width:48px;height:48px;border-radius:15px;background:#f1eeff;color:var(--p);margin-bottom:25px}.iconwell .ico{width:25px;height:25px}.entry h2{font-size:34px;letter-spacing:-1.4px;line-height:1.16;font-weight:670}.entry p{margin-top:14px;color:var(--muted);line-height:1.6}.entry #google{min-height:44px;margin-block:30px 10px}.entry #note{font-size:13px;color:var(--muted);min-height:20px}.primary{background:var(--ink);color:#fff;border-radius:10px;padding:11px 20px;font-weight:600;margin-top:12px}
+footer{padding:24px 0 32px;font-size:12px;color:var(--muted);gap:10px}footer span{gap:6px}footer .ico{width:13px;height:13px}#toast{position:fixed;z-index:30;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#161e31;color:white;padding:12px 20px;border-radius:14px;box-shadow:0 4px 16px #2124412a;font-size:13px}
+.sectionhead{padding:36px 0 25px;gap:15px}.tags,.actions,.line{gap:10px}.sectionhead h1{font-size:38px;letter-spacing:-1.7px;line-height:1.2;font-weight:680}.sub,small,.muted{color:var(--muted);font-size:13px;line-height:1.55}.sub{margin-top:6px;font-size:14px}.flag{font-size:12px;font-weight:600;gap:7px;padding:5px 10px;border-radius:20px;white-space:nowrap}.flag i,.key i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}.ok{background:#e0f4ed;color:#086c54}.caution{color:#92551b;background:#fff0d9}.sim{color:#5941bd;background:#eeeafd}.actions{align-items:flex-end;flex-direction:column;gap:5px}.grid{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(300px,1fr);gap:18px}.stack{display:grid;gap:18px;min-width:0}.card{min-width:0;background:white;border:1px solid var(--l);border-radius:19px;padding:24px;box-shadow:0 2px 4px #202c4c03}.card h2{font-size:19px;line-height:1.25;letter-spacing:-.55px;font-weight:650}.card h3{font-size:15px;letter-spacing:-.25px;font-weight:620}.grid .card{height:100%}.cards{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}.figure{font-size:30px;line-height:1.28;letter-spacing:-1.2px;font-weight:610}.metric .figure{margin:9px 0 2px}.tag{letter-spacing:1px;color:var(--muted);font-size:10.5px}.up{color:var(--n)}.down{color:var(--dn)}.purple{color:var(--p)}.fit{font-size:25px}.metric{padding:19px 22px}.metric small{font-size:12px}.primarycard{background:#191936;color:#fff;border-color:#191936;position:relative;isolation:isolate;overflow:hidden}.primarycard small,.primarycard .tag{color:#cbc8eb}.primarycard:after{content:"";position:absolute;right:-8px;bottom:-5px;width:48%;height:80%;z-index:-1;background:repeating-radial-gradient(ellipse at right bottom,transparent 0 7px,#a09af040 8px,transparent 9px 12px);mask-image:linear-gradient(135deg,transparent 18%,#000 92%)}
+.tab{background:#f1f3f8;border-radius:10px;gap:1px;padding:3px}.tab button,.key{white-space:nowrap;font-weight:570;font-size:12px;border-radius:8px;padding:6px 11px;color:var(--muted)}.tab button.active{background:white;color:var(--ink);box-shadow:0 1px 4px #12214a1c}.tab button:hover,.key.active{color:var(--p)}.charthead .tag{margin-bottom:8px}.charthead .figure{font-size:36px;letter-spacing:-1.6px}.charthead{margin-top:18px;align-items:flex-end}.charthead small{display:block}.chart{height:240px;position:relative;touch-action:pan-y;margin:14px -4px 4px}.wide .chart{height:315px}.chart>svg{width:100%;height:100%;overflow:visible;display:block}.tip{position:absolute;pointer-events:none;background:#161a31;color:white;padding:9px 12px;border-radius:10px;min-width:102px;font-size:12px;top:0;box-shadow:0 4px 16px #1a16422b}.tip b{display:block;font-size:16px;letter-spacing:-.3px}.keys{display:flex;gap:8px;flex-wrap:wrap}.key{padding:5px 7px;gap:6px}.key i{border-radius:2px;width:10px;height:4px}.key.active{background:#f2efff}.card a,.link{color:var(--p);font-weight:580;font-size:13px}.link{display:inline-flex;align-items:center;gap:2px}.link .ico{width:15px}.rows{margin-top:16px}.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:13px;border-bottom:1px solid #eceef3}.kv:last-child{border-bottom:none;padding-bottom:0}.kv span{color:var(--muted)}.kv b{text-align:right;font-weight:600}.notice{font-size:13px;line-height:1.55;display:flex;gap:10px;background:#fff6e7;color:#774411;padding:14px 16px;border-radius:12px;align-items:flex-start}.notice .ico{margin-top:1px}.notice strong{display:block;margin-bottom:3px}.notice.mild{color:#463b85;background:#f3f1ff}.notice.urgent{background:#fff0f0;color:#982741}.rows+.notice,.rows+.line,.notice+.line,.card>.notice{margin-top:20px}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.split .card p,.prose p{font-size:14px;line-height:1.64;color:var(--muted);margin-top:12px}.prose h3{margin-top:22px}.meter{display:flex;margin:18px 0 10px;gap:3px;border-radius:4px;overflow:hidden}.meter i{flex:1;height:13px;background:#e8eaf3}.meter .filled{background:#7060da}.markets{margin-top:16px;width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;text-align:right}.scroller{overflow:auto}.markets th{color:var(--muted);font-size:11px;letter-spacing:.2px;font-weight:560}.markets th,.markets td{border-bottom:1px solid #eceef3;padding:13px 12px}.markets th:first-child,.markets td:first-child{text-align:left;padding-left:0}.markets th:last-child,.markets td:last-child{padding-right:0}.markets tr:last-child td{border:0}.markets td small{margin-left:10px}.markets tr:hover td{background:#fafaff}.symbol{display:inline-block;width:35px;color:#29304c;font-weight:650}.bars{display:inline-grid;width:88px;vertical-align:middle;grid-template-columns:1fr 1fr;align-items:center;position:relative;margin-right:9px}.bars:before{content:"";position:absolute;height:18px;left:50%;width:1px;background:#ddddec}.bars i{height:7px;background:currentColor;border-radius:2px}.bars i:first-child{justify-self:end;color:#cd7285}.bars i:last-child{color:#7461df}.barvalue{min-width:64px;display:inline-block}.annual{display:flex;gap:14px;align-items:center;font-size:13px;margin-top:13px}.annual>b{font-weight:550;min-width:47px}.annual .bars{flex:1}.annual .bars i{height:10px}.annual span:last-child{min-width:74px;text-align:right}.spin svg{animation:rot .95s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}.legend{margin-top:16px;display:flex;gap:14px;flex-wrap:wrap}.legend small{font-size:12px}select{border:1px solid var(--l);background:white;padding:7px 10px;color:var(--ink);border-radius:10px;font-size:13px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.art{padding:40px 30px 30px}.card{padding:20px}.cards{grid-template-columns:1fr 1fr}.metric{padding:16px 20px}.head{min-height:66px}.tools{gap:7px}.tools>.other{margin-right:4px}nav{gap:16px}.brand{font-size:17px}.chart{height:220px}.marketcard{padding:20px 14px}}
+@media(max-width:740px){.head{flex-wrap:wrap;gap:0;min-height:64px}.brand,.tools{height:64px}.brand svg{width:30px;height:30px}.brand{gap:7px;font-size:16px}.tools>.other{font-size:12px}.tool{width:32px;height:32px}.head nav{order:3;width:100%;justify-content:space-between;height:46px;gap:0}.head nav button{font-size:14px;padding-inline:8px}#gate{grid-template-columns:1fr;max-width:490px;margin:24px auto;min-height:0;border-radius:21px}.art{height:258px;padding:28px}.art h1{font-size:58px;margin:9px 0}.art p{font-size:14px}.artfoot{display:none}.art #waves{height:58%;bottom:-12px}.entry{padding:30px 24px}.entry h2{font-size:25px;letter-spacing:-.9px}.iconwell{display:none}.entry p{font-size:14px;margin-top:8px}.entry #google{margin-top:20px}.sectionhead{align-items:flex-start;padding:25px 0 18px;flex-wrap:wrap}.sectionhead h1{font-size:31px}.sub{font-size:13px}.actions{align-items:flex-start;flex-direction:row;gap:10px;align-items:center}.actions small{font-size:11px}.stack,.grid,.split{gap:12px}.split{grid-template-columns:1fr}.cards{gap:10px}.card{border-radius:15px;padding:17px}.metric{padding:15px}.metric small{font-size:11px}.metric .figure{font-size:25px;margin:6px 0 1px}.metric .fit{font-size:21px}.tag{font-size:10px;letter-spacing:.65px}.card h2{font-size:17px}.line{gap:8px;flex-wrap:wrap}.tab button{padding:5px 8px}.key{padding:5px;font-size:11px}.keys{gap:4px}.wide .chart,.chart{height:210px}.charthead{margin-top:12px}.charthead .figure{font-size:31px}.markets th,.markets td{padding:12px 9px}.markets td small{display:block;margin:1px 0 0;font-size:11px}.markets .bars{display:none}.marketcard{padding:16px 12px}.barvalue{min-width:0}.tags{gap:8px}.flag{font-size:11px;padding:5px 8px}.other .ico{display:none}footer{font-size:11px}.entry .pad{max-width:100%}}
+@media(max-width:375px){.tools>.other{display:none}.card{padding:14px}.metric .figure{font-size:21px}.metric .fit{font-size:18px}.sub{font-size:12px}.brand{font-size:15px}.metric small{font-size:10.5px}.tag{font-size:9px}.entry{padding:24px 13px}.entry .pad{max-width:270px}.keys{gap:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.art h1{letter-spacing:-.051em}.art p{font-size:16px}.charthead .figure,.sectionhead h1{letter-spacing:-1.3px}
+@media(min-width:921px){.grid .chart{height:288px}}
+@media(max-width:740px){
+.art{height:267px}.art p{font-size:14px}.art #waves{height:50%;bottom:-6px}.arttype p{max-width:285px}
+.markets,.markets tbody,.markets tr,.markets td{display:block}.markets thead{clip-path:inset(50%);height:1px;width:1px;overflow:hidden;position:absolute}.markets tr{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px 5px;border-top:1px solid var(--l);padding:17px 0}.markets td,.markets td:last-child{padding:0;border:0;text-align:left;font-size:14px;font-weight:570}.markets td:first-child{grid-column:1/-1;display:flex;align-items:center;gap:10px}.markets td:first-child small{display:inline;font-size:13px;color:var(--ink);font-weight:630}.markets .symbol{color:var(--p);background:#f0efff;border-radius:7px;width:38px;text-align:center;font-weight:650;padding:4px 0;font-size:12px}.markets td:before{display:block;color:var(--muted);font-size:11px;line-height:1.5;font-weight:460}.markets td:nth-child(2):before{content:"Held"}.markets td:nth-child(3):before{content:"Plan"}.markets td:nth-child(4):before{content:"Rank"}.markets td:nth-child(5):before{content:"Model weight"}.markets td:nth-child(6):before{content:"12M carry"}.markets td:nth-child(7):before{content:"Last trade date"}.marketcard{padding-inline:18px}.marketcard .scroller{max-height:64vh;overscroll-behavior:contain}.markets td:last-child{font-size:13px}
+}
+@media(max-width:370px){.markets td:last-child{font-size:11px}.markets td:before{font-size:10px}.art{padding:23px 20px}.marketcard{padding-inline:12px}.art p{font-size:13px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="mark" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6755e7"/><path d="M7 20l6-6 5 5L28 9M7 28l6-6 5 5 10-10" stroke="white" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v1.5"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-4-4 4 4-4 4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></symbol>
+</defs></svg>
+<header><div class="shell head">
+<div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span>Too Much Data</span></div>
+<nav id="nav" hidden aria-label="Carry sections"><button data-page="overview">Overview</button><button data-page="markets">Markets</button><button data-page="backtest">Backtest</button></nav>
+<div class="tools"><a href="/paper/" class="other">Paper desk <svg class="ico"><use href="#arrow"/></svg></a><button class="tool" title="Refresh snapshot" aria-label="Refresh snapshot" id="refresh" hidden><svg class="ico"><use href="#sync"/></svg></button><button class="tool" id="logout" aria-label="Sign out" title="Sign out" hidden><svg class="ico"><use href="#exit"/></svg></button></div>
+</div></header>
+<main class="shell">
+<section id="gate">
+<div class="art"><div class="arttype"><span class="eyebrow">Commodity futures</span><h1>Carry<span>.</span></h1><p>Twelve markets, from energy to grains.<br>One view of the paper portfolio.</p></div><div id="waves" aria-hidden="true"></div><div class="artfoot"><span>01&nbsp;&nbsp; — &nbsp;&nbsp;12</span><span>Monthly signals</span></div></div>
+<div class="entry"><div class="pad"><div class="iconwell"><svg class="ico"><use href="#lock"/></svg></div><h2>Welcome back</h2><p>Use the authorized Google account to open your private Carry dashboard.</p><div id="google"></div><div id="note" role="status">Connecting to secure sign-in…</div><button id="retry" class="primary" hidden>Try again</button></div></div>
+</section>
+<div id="desk" hidden></div>
+<noscript>Enable JavaScript to sign in.</noscript>
+</main>
+<footer class="shell"><span>Too Much Data &nbsp; / &nbsp; Carry</span><span><svg class="ico"><use href="#lock"/></svg> Private · Read-only</span></footer>
+<div id="toast" role="status" hidden></div>
+<script>'use strict';
+(()=>{
+const $=id=>document.getElementById(id), api='https://tmd-carry.pages.dev/carry', storage='tmd.carry.v1', topNode=$('desk');
+const markets={CL:'Crude oil',NG:'Natural gas',RB:'Gasoline',HO:'Heating oil',GC:'Gold',SI:'Silver',HG:'Copper',ZC:'Corn',ZS:'Soybeans',ZW:'Wheat',LE:'Live cattle',HE:'Lean hogs'};
+const pageTitle={overview:'Carry',markets:'Markets',backtest:'Backtest'}, descriptions={overview:'Commodity futures · 12 markets · Monthly ranking',markets:'Paper positions and the archived model portfolio',backtest:'Whole contracts · One-session execution delay · Historical simulation'};
+const icon=s=>`<svg class="ico" aria-hidden="true"><use href="#${s}"/></svg>`;
+const pct=(v,n=2,sign=false)=>v==null?'—':(sign&&v>0?'+':'')+(v*100).toFixed(n).replace('-','−')+'%';
+const dates=(t,opts)=>new Intl.DateTimeFormat('en-US',opts).format(new Date(t));
+const day=t=>dates(t,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const month=t=>t?dates(t+'-01',{month:'short',year:'numeric',timeZone:'UTC'}):'—';
+const time=t=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem',hourCycle:'h23'}).format(new Date(t));
+const style=v=>v==null||!v?'':v>0?'up':'down',sign=v=>v==null?'—':(v>0?'+':'')+v;
+const chip=(s,cls)=>`<span class="flag ${cls}"><i></i>${s}</span>`;
+const kv=(lbl,v,cls='')=>`<div class="kv"><span>${lbl}</span><b class="${cls}">${v}</b></div>`;
+const figure=(a,b,c,cls='',card='')=>`<section class="card metric ${card}"><div class="tag">${a}</div><div class="figure ${cls}">${b}</div><small>${c}</small></section>`;
+const info=(a,b,c='')=>`<div class="notice ${c}">${icon('info')}<div><strong>${a}</strong>${b}</div></div>`;
+const link=(s,page)=>`<button class="link" data-page="${page}">${s} ${icon('chevron')}</button>`;
+function waves(){
+ let svg='<svg viewBox="0 0 580 330" preserveAspectRatio="none"><defs><linearGradient id="s"><stop stop-color="#6c6bfa"/><stop offset=".52" stop-color="#a787fb"/><stop offset="1" stop-color="#6fe2d1"/></linearGradient></defs>';
+ for(let i=0;i<38;i++){let s='';for(let x=0;x<=590;x+=4){
+ const y=219+2.25*i-112*Math.exp(-(((x-462+i*1.45)/104)**2))-39*Math.sin(x/61-i*.045+1.5)-53*Math.exp(-(((x-300-i*1.25)/60)**2))+i*1.2*Math.cos(.012*x);
+ s+=(x?' L':'M')+x+' '+y.toFixed(1)}
+ svg+=`<path d="${s}" stroke="url(#s)" stroke-width="1.25" opacity="${.95-i*.017}" fill="none"/>`}
+ $('waves').innerHTML=svg+'</svg>';
+}
+waves();
+let data,page='overview',period=0,variant='net',sort='rank',offline=false,loading=false,attempt=0,expiry,toastTimer,lastRead=0,chartObserver,validUntil=0;
+const colors={net:'#614ada',gross:'#14876d',stress:'#c75771'};
+const stale=()=>offline||Date.now()-Date.parse(data.checked_at)>900000||Date.now()-Date.parse(data.generated_at)>900000;
+function preface(){
+ let d=data,bad=stale();
+ return `<div class="sectionhead"><div><div class="tags"><h1>${pageTitle[page]}</h1><span class="flag sim">Paper only</span></div><p class="sub">${descriptions[page]}</p></div><div class="actions">${chip(bad?'Update needed':d.verified?'Account verified':'Unverified',!bad&&d.verified?'ok':'caution')}<small>Checked ${time(d.checked_at)} · Israel</small></div></div>`+
+ (bad?info(offline?'Refresh failed':'Last check is over 15 minutes old','The figures below are from the saved snapshot. Check the Pro and its connection before using them.','urgent'):'');
+}
+function cards(){
+ const d=data,total=d.positions.reduce((s,p)=>s+Math.abs(p.qty),0),blocked=d.kill_switch||!d.submission_enabled||!d.date_allowed||d.risk_block;
+ return `<div class="cards">${figure('Carry worker',stale()?'Check needed':blocked?'Monitoring':'Active',blocked?'Order entry blocked':'Paper rules apply','fit','primarycard')}${figure('Open contracts',d.positions.some(p=>p.qty==null)?'—':total,total?'Gross paper exposure':'Across 12 markets')}${figure('Open orders',d.open_orders,'Paper account')}${figure('Margin used',pct(d.margin),'Maintenance margin')}</div>`;
+}
+function safety(){
+ const d=data;
+ return `<section class="card"><div class="line"><h2>Order controls</h2>${icon('lock')}</div><div class="rows">
+ ${kv('Kill switch',d.kill_switch?'On':'Off',d.kill_switch?'up':'')}${kv('Submission',d.submission_enabled?'Enabled':'Disabled')}${kv('Calendar',d.date_allowed?'Eligible':'Outside pilot')}${kv('Plan month',month(d.plan_month))}${kv('Risk block',d.risk_block?'Active':'Clear')}${kv('Daily loss',pct(d.daily_loss))}${kv('Drawdown',pct(d.drawdown))}</div>${!d.date_allowed?info('Pilot window closed','Carry is monitoring the paper account. The archived plan cannot start a new order.','mild'):''}</section>`;
+}
+function source(){
+ let d=data,s=d.shadow,n=d.positions.filter(p=>p.expiry<d.checked_at.slice(0,10)).length;
+ return `<section class="card"><div class="line"><h2>Forward study</h2>${chip(s.through>s.marked_through?'Incomplete':'Marked',s.through>s.marked_through?'caution':'ok')}</div>
+ <div class="rows">${kv('Latest curve data',day(s.through))}${kv('Last complete valuation',day(s.marked_through))}${kv('Valued days',s.days)}${kv('Skipped days',s.skipped)}</div>
+ ${n?info('Valuation stopped',`${n} of 12 tracked contracts have expired. New curve prices cannot replace missing prices for the original holdings.`):''}
+ <div class="line">${link('See all 12 markets','markets')}</div></section>`;
+}
+function checks(){
+ let d=data;
+ return `<section class="card"><h2>Data checks</h2><div class="rows">${kv('Broker check',time(d.checked_at))}${kv('Dashboard upload',time(d.generated_at))}${kv('Signals calculated',d.signals)}${kv('Source warm-up',d.warmup+' / '+d.required+' months')}</div>
+ <div class="meter" aria-hidden="true">${Array.from({length:Math.min(36,d.required)},(_,i)=>'<i class="'+(i<d.warmup?'filled':'')+'"></i>').join('')}</div>
+ <p class="muted">The broker check and the monthly research inputs update separately. A successful account check does not fill gaps in contract prices.</p></section>`;
+}
+function rankTable(){
+ let d=data,rows=[...d.positions].sort((a,b)=>sort==='code'?a.root.localeCompare(b.root):sort==='expiry'?a.expiry.localeCompare(b.expiry):b.rank-a.rank);
+ return `<section class="card marketcard"><div class="line"><h2>Contract detail</h2><select aria-label="Sort markets" id="sort">
+ ${Object.entries({rank:'By rank',code:'By symbol',expiry:'By expiry'}).map(([v,l])=>`<option value="${v}" ${v===sort?'selected':''}>${l}</option>`).join('')}</select></div>
+ <p class="sub">Quantities are from the last paper check. Targets belong to the ${month(d.plan_month)} plan. The weights and scores are historical.</p>
+ <div class="scroller"><table class="markets"><thead><tr><th>Market</th><th>Held</th><th>Plan</th><th>Rank</th><th>Model weight</th><th>12M carry</th><th>Last trade date</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td><span class="symbol">${p.root}</span><small>${markets[p.root]}</small></td><td>${sign(p.qty)}</td><td>${sign(p.target)}</td><td>${p.rank}</td><td>${bars(p.weight,.31)}<span class="barvalue">${pct(p.weight,1,true)}</span></td><td>${pct(p.signal,1,true)}</td><td>${day(p.expiry)}</td></tr>`).join('')}
+ </tbody></table></div><p class="sub">Rank 12 had the strongest trailing carry. Positive weights are long and negative weights are short. The study does not submit orders.</p></section>`
+}
+function bars(v,limit){return `<span class="bars" aria-hidden="true"><i style="width:${100*Math.min(1,Math.max(0,-v/limit))}%"></i><i style="width:${100*Math.min(1,Math.max(0,v/limit))}%"></i></span>`}
+function series(){
+ const h=data.history,x=h[variant],first=period?Math.max(0,x.length-period):0;
+ let v=1,peak=1,dd=0;const pts=[0],labels=[],yr={};let wins=0;
+ const base=new Date(h.start+'-01T00:00:00Z');
+ for(let i=0;i<x.length;i++){
+  let d=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth()+i,1)),k=d.getUTCFullYear();
+  yr[k]=(yr[k]??1)*(1+x[i]);
+  if(i>=first){v*=1+x[i];pts.push(v-1);labels.push(d.toISOString().slice(0,7));peak=Math.max(v,peak);dd=Math.min(dd,v/peak-1);wins+=Number(x[i]>0)}
+ }
+ return {pts,labels,yr,net:v-1,dd,wins,annual:Math.pow(v,12/labels.length)-1};
+}
+function chartCard(wide){
+ if(!data.history)return '<section class="card">Historical results unavailable.</section>';
+ const h=data.history,s=series(),cost={gross:'Before costs',net:'After '+h.cost_bps+' bps',stress:'After '+h.stress_bps+' bps'};
+ return `<section class="card ${wide?'wide':''}"><div class="line"><h2>Simulated return</h2><div class="tab" aria-label="Chart range">
+ ${[[12,'1Y'],[36,'3Y'],[60,'5Y'],[0,'All']].map(([n,t])=>`<button data-period="${n}" aria-pressed="${n===period}" class="${n===period?'active':''}">${t}</button>`).join('')}</div></div>
+ <div class="line charthead"><div><div class="figure">${pct(s.net,2,true)}</div><small>${month(s.labels[0])} – ${month(h.end)} · Historical</small></div>
+ <div class="keys">${['gross','net','stress'].map(v=>`<button class="key ${variant===v?'active':''}" aria-pressed="${variant===v}" data-variant="${v}"><i style="background:${colors[v]}"></i>${cost[v]}</button>`).join('')}</div></div>
+ <div class="chart" id="chart" tabindex="0" role="img" aria-label="Simulated percentage return by month. Use the left and right arrow keys to explore."></div>
+ <div class="line"><small>Whole contracts · Monthly closes</small>${wide?'<small>Last month ends Aug 28, 2026</small>':link('Review backtest','backtest')}</div>
+ </section>`;
+}
+function concentration(){
+ const h=data.history;let equity=1;
+ const changes=h.net.map(r=>{const gain=equity*r;equity+=gain;return gain});
+ const best=changes.sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+ const share=best/(equity-1);
+ return equity>1&&share>.5 ? info('Returns were concentrated','The two strongest months contributed '+pct(share,0)+' of the total simulated net dollar gain. Losses in other months can push this ratio above 100%.'):'';
+}
+function analyses(){
+ if(!data.history)return chartCard(true);
+ const s=series(),y=Object.entries(s.yr).map(([yr,v])=>[yr,v-1]),mx=Math.max(...y.map(([k,v])=>Math.abs(v)));
+ return chartCard(true)+`<div class="cards">${figure('Annualized',pct(s.annual,2,true),'Selected range')}${figure('Worst drawdown',pct(s.dd),'At month end','down')}${figure('Positive months',s.wins+' / '+s.labels.length,'Selected range')}${figure('Cost per trade',variant==='gross'?'0 bps':(variant==='net'?data.history.cost_bps:data.history.stress_bps)+' bps','On dollars traded')}</div>
+ <div class="split"><section class="card"><h2>Calendar returns</h2><p class="sub">Full sample · 2026 ends August 28</p>${y.map(([yr,v])=>`<div class="annual"><b>${yr}</b>${bars(v,mx)}<span class="${style(v)}">${pct(v,2,true)}</span></div>`).join('')}</section>
+ <section class="card prose"><h2>How to read this test</h2><p>The model ranks twelve markets by average annualized carry over the prior twelve months. A subset of whole contracts approximates each side of the ranking. Changes take effect at the next session’s close.</p>
+ <h3>Why contract sizing matters</h3><p>Some contracts quote in cents. Correcting their dollar values changes the selected markets. This chart uses corrected units. The older paper planner used a different sizing convention. The chart describes a simulation and cannot stand in for that planner’s results.</p>
+ <h3>What the test leaves out</h3><p>Costs scale with turnover. Historical margin calls, intraday drawdowns and actual fill quality are unknown. The data was previously examined, so this is a historical comparison.</p></section></div>
+ ${variant==='net'&&!period?concentration():''}`
+}
+function plot(){
+ const c=$('chart');if(!c)return; const {pts,labels}=series();
+ const w=c.clientWidth,h=c.clientHeight;if(w<30)return;
+ const size=w+'x'+h;if(c.dataset.geometry===size)return;c.dataset.geometry=size;
+ const n=pts.length-1,lo=Math.min(...pts),hi=Math.max(...pts),step=[.005,.01,.02,.025,.05,.075,.1,.15,.2,.25,.5,1].find(v=>v*4.8>=hi-lo)||1;
+ let bottom=Math.floor(lo/step)*step,top=Math.ceil(hi/step)*step;if(top<=bottom)top=bottom+step;
+ const x=i=>9+(w-64)*i/n,y=v=>12+(h-42)*(top-v)/(top-bottom);
+ let guides='',path=pts.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+ for(let z=bottom;z<=top+1e-6;z+=step){guides+=`<path d="M9 ${y(z)}H${w-55}" stroke="${Math.abs(z)<.00001?'#b8bed1':'#e9ebf1'}" stroke-dasharray="${Math.abs(z)<.00001?'4 4':'none'}"/><text x="${w-2}" y="${y(z)+4}" font-size="11" fill="#727b91" text-anchor="end">${pct(Math.abs(z)<1e-7?0:z,Math.abs(z*100-Math.round(z*100))>.001?1:0)}</text>`}
+ const ticks=Math.min(n,Math.max(2,Math.floor((w-60)/94)));
+ for(let i=0;i<=ticks;i++){const j=Math.round(i*(n-1)/ticks);guides+=`<text x="${i===0?9:x(j+1)}" y="${h-5}" text-anchor="${!i?'start':i===ticks?'end':'middle'}" font-size="11" fill="#727b91">${month(labels[j]).replace(' 20',' ’')}</text>`}
+ const col=colors[variant];
+ c.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${col}" stop-opacity=".2"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>${guides}
+ <path d="${path}L${x(n)} ${y(bottom)}L9 ${y(bottom)}Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="${x(n)}" cy="${y(pts[n])}" r="4.5" fill="${col}" stroke="#fff" stroke-width="2"/>
+ <g id="cursor" opacity="0"><path stroke="#969ab1" stroke-dasharray="4 3" d="M0 8V${h-30}"/><circle r="5" fill="${col}" stroke="white" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
+ const q=c.querySelector('.tip'),cur=$('cursor');let selected=n;
+ function show(i){
+  selected=Math.max(1,Math.min(n,i));cur.setAttribute('transform','translate('+x(selected)+' 0)');cur.setAttribute('opacity','1');cur.lastElementChild.setAttribute('cy',y(pts[selected]));
+  q.hidden=false;q.innerHTML=month(labels[selected-1])+'<b>'+pct(pts[selected],2,true)+'</b>';
+  q.style.left=Math.max(1,Math.min(w-q.offsetWidth-2,x(selected)+(x(selected)>w*.55?-q.offsetWidth-9:9)))+'px';
+  q.style.top=Math.max(0,Math.min(h-q.offsetHeight-22,y(pts[selected])-28))+'px';
+ }
+ c.onpointerdown=c.onpointermove=e=>show(Math.round((e.clientX-c.getBoundingClientRect().left-9)/(w-64)*n));
+ c.onblur=()=>{q.hidden=true;cur.setAttribute('opacity','0')};c.onpointerleave=()=>{if(document.activeElement!==c)c.onblur()};
+ c.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(selected+(e.key==='ArrowRight'?1:-1))}};
+}
+function render(){
+ chartObserver?.disconnect();
+ $('gate').hidden=true;for(let k of ['logout','nav','refresh','desk'])$(k).hidden=false;
+ for(let b of $('nav').children){b.classList.toggle('active',b.dataset.page===page);if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ const h=page==='markets'?rankTable()+'<div class="split">'+source()+checks()+'</div>':page==='backtest'?analyses():cards()+'<div class="grid">'+chartCard(false)+safety()+'</div><div class="split">'+source()+checks()+'</div>';
+ topNode.innerHTML=preface()+'<div class="stack" style="margin-top:'+(stale()?16:0)+'px">'+h+'</div>';
+ if($('sort'))$('sort').onchange=e=>{sort=e.target.value;render();$('sort').focus({preventScroll:true})};
+ if($('chart')){plot();chartObserver=new ResizeObserver(plot);chartObserver.observe($('chart'))}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!data)return;
+ if(b.dataset.page){page=b.dataset.page;render();window.scrollTo(0,0)}
+ else if(b.dataset.variant||b.dataset.period){if(b.dataset.variant)variant=b.dataset.variant;else period=Number(b.dataset.period);render();const attr=b.dataset.variant?'variant':'period';document.querySelector('[data-'+attr+'="'+b.dataset[attr]+'"]')?.focus({preventScroll:true})}
+});
+
+const validSnapshot=(()=>{
+// Only these aggregate paper metrics are transferable. No text messages, broker
+// identities, order details, tokens, contact information or unknown fields.
+const LIMIT = 64000;
+const MAX_AGE = 15*60*1000;
+const roots = new Set("CL GC HE HG HO LE NG RB SI ZC ZS ZW".split(" "));
+const month = x => typeof x==="string" && /^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(x);
+function day(x) {
+  return typeof x==="string" && /^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(x)
+    && Number.isFinite(Date.parse(x)) && new Date(x).toISOString().slice(0,10)===x;
+}
+function timestamp(x) {
+  return typeof x==="string" && /^20[0-9]{2}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x)
+    && Number.isFinite(Date.parse(x)) && new Date(x).toISOString()===x.slice(0,-1)+".000Z";
+}
+function fields(data, names) {
+  const required=names.split(" ");
+  return data!==null && typeof data==="object" && !Array.isArray(data)
+    && Object.keys(data).length===required.length && required.every(k=>Object.hasOwn(data,k));
+}
+const count = x => Number.isSafeInteger(x) && x>=0;
+const nullableNumber = x=>x===null || Number.isFinite(x);
+const nullableInteger = x=>x===null || Number.isSafeInteger(x);
+const offset = m=>Number(m.slice(0,4))*12+Number(m.slice(5));
+function validHistory(h,asof) {
+  if(h===null) return true;
+  if(!fields(h,"start end gross net stress cost_bps stress_bps") || !month(h.start)
+    || !month(h.end) || h.end>asof.slice(0,7) || h.start>h.end
+    || !Number.isFinite(h.cost_bps) || !Number.isFinite(h.stress_bps)
+    || h.cost_bps<0 || h.stress_bps<0) return false;
+  const n=1+offset(h.end)-offset(h.start);
+  return n<=240 && [h.gross,h.net,h.stress].every(a=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite));
+}
+function validSnapshot(d) {
+  if(!fields(d,"version generated_at checked_at paper_only verified kill_switch submission_enabled date_allowed risk_block open_orders margin drawdown daily_loss warmup required signals shadow positions plan_month history")
+    || d.version!==1 || d.paper_only!==true || !timestamp(d.generated_at) || !timestamp(d.checked_at)
+    || d.checked_at>d.generated_at || ![d.verified,d.kill_switch,d.submission_enabled,d.date_allowed,d.risk_block].every(x=>typeof x==="boolean")
+    || ![d.open_orders,d.warmup,d.required,d.signals].every(count)
+    || ![d.margin,d.drawdown,d.daily_loss].every(nullableNumber)
+    || !(d.plan_month===null||month(d.plan_month)) || !validHistory(d.history,d.generated_at)
+    || !Array.isArray(d.positions) || d.positions.length!==roots.size) return false;
+  const s=d.shadow;
+  if(!fields(s,"through marked_through days skipped gross net stress") || !day(s.through)
+    || !day(s.marked_through) || s.through>d.generated_at.slice(0,10) || s.marked_through>s.through
+    || ![s.days,s.skipped].every(count) || ![s.gross,s.net,s.stress].every(Number.isFinite)) return false;
+  const seen=new Set(), ranks=new Set();
+  for(const p of d.positions) {
+    if(!fields(p,"root qty target weight signal rank expiry") || !roots.has(p.root) || seen.has(p.root)
+      || !nullableInteger(p.qty) || !nullableInteger(p.target) || !Number.isFinite(p.weight)
+      || !Number.isFinite(p.signal) || !day(p.expiry) || !Number.isInteger(p.rank) || p.rank<1
+      || p.rank>12 || ranks.has(p.rank)) return false;
+    seen.add(p.root);ranks.add(p.rank);
+  }
+  return true;
+}
+
+return validSnapshot;})();
+const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function message(text){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text;toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+function gate(s,again=false){
+ chartObserver?.disconnect();data=null;topNode.replaceChildren();clearTimeout(expiry);
+ for(const id of ['nav','desk','refresh','logout','toast'])$(id).hidden=true;
+ $('gate').hidden=false;$('note').textContent=s;$('retry').hidden=!again;$('google').replaceChildren();
+}
+async function request(path,options={}){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),14000);
+ try{
+  const r=await fetch(api+path,{...options,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal});
+  if(!r.ok){const e=new Error();e.status=r.status;throw e}return await r.json();
+ }finally{clearTimeout(timer)}
+}
+const post=(path,payload,token)=>request(path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(payload)});
+const getToken=()=>sessionStorage.getItem(storage);
+const clearToken=()=>sessionStorage.removeItem(storage);
+function gis(){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  let timer=setTimeout(()=>reject(Error()),15000);s.onload=()=>{clearTimeout(timer);resolve(window.google.accounts.id)};s.onerror=()=>{clearTimeout(timer);reject(Error())};document.head.append(s);
+ });
+}
+async function signin(msg){
+ gate(msg||'Connecting to Google…');
+ try{
+  const verifier=base64(crypto.getRandomValues(new Uint8Array(32)));
+  const proof=base64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+  const {client_id,nonce}=await post('/google/challenge',{proof});
+  if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client_id)||!/^cg1\.[\w.-]+$/.test(nonce))throw Error();
+  const googleID=await gis();let used=false;
+  const callback=async({credential})=>{
+   if(used)return;used=true;clearTimeout(expiry);$('note').textContent='Verifying access…';
+   try{
+    const {token}=await post('/google/session',{credential,verifier});
+    if(!/^cs1\.\d+\.[\w-]{32}\.[\w-]{43}$/.test(token))throw Error();
+    sessionStorage.setItem(storage,token);location.replace('/carry/');
+   }catch(e){gate(e.status===403?'That account does not have access. Choose the owner account.':'Sign-in expired or could not be verified. Try again.',true)}
+  };
+  googleID.initialize({client_id,nonce,callback,ux_mode:'popup',auto_select:false,use_fedcm_for_button:true,button_auto_select:false});
+  googleID.renderButton($('google'),{theme:'outline',type:'standard',size:'large',shape:'pill',text:'signin_with',width:Math.min(316,Math.max(200,Math.floor($('google').getBoundingClientRect().width)))});
+  $('note').textContent=msg||'Only the dashboard owner can sign in.';
+  expiry=setTimeout(()=>{used=true;gate('This sign-in expired. Start a new session.',true)},560000);
+  setTimeout(()=>{if(!used&&!$('google').querySelector('iframe'))gate('Open Carry in Safari or Chrome and allow Google sign-in.',true)},12000);
+ }catch{gate('Sign-in is unavailable. Check your connection and try again in Safari or Chrome.',true)}
+}
+function clearAndReload(note){
+ ++attempt;gate(note);clearToken();sessionStorage.setItem(storage+'.message',note);location.replace('/carry/');
+}
+async function refresh(manual=false){
+ if(loading)return;
+ const token=getToken();if(!token)return clearAndReload('Sign in to view Carry.');
+ const start=attempt;loading=true;$('refresh').disabled=true;$('refresh').classList.add('spin');
+ try{
+  const next=await request('/snapshot',{headers:{Authorization:'Bearer '+token}});
+  if(start!==attempt)return;
+  if(!validSnapshot(next)||next.history&&next.history.end<'2018-01')throw Error();
+  if(data&&(next.checked_at<data.checked_at||next.generated_at<data.generated_at))throw Error();
+  data=next;offline=false;lastRead=Date.now();render();
+  if(manual)message('Snapshot uploaded '+time(data.generated_at)+' · Israel');
+ }catch(e){
+  if(start!==attempt)return;
+  if(e.status===401||e.status===403)return clearAndReload('Your session ended. Please sign in again.');
+  if(data){offline=true;render()}
+  else{gate('Could not load the private snapshot. Please try again shortly.',true);$('logout').hidden=false}
+ }finally{loading=false;$('refresh').disabled=false;$('refresh').classList.remove('spin')}
+}
+$('logout').onclick=async()=>{
+ const token=getToken();++attempt;gate('Signing out…');clearToken();
+ let note='Signed out of Carry.';
+ try{if(token)await post('/logout',{},token)}catch{note='Signed out in this tab. Server sign-out could not be confirmed.'}
+ clearAndReload(note);
+};
+$('retry').onclick=()=>location.reload();$('refresh').onclick=()=>refresh(true);
+async function start(){
+ if(self!==top||location.origin!=='https://toomuchdata.io'||!['/carry','/carry/'].includes(location.pathname)){gate('Open Carry directly at toomuchdata.io/carry/ in your browser.');return}
+ if(location.search||location.hash)history.replaceState(null,'','/carry/');
+ try{
+  const note=sessionStorage.getItem(storage+'.message');sessionStorage.removeItem(storage+'.message');
+  const token=getToken();if(!token)return signin(note);
+  validUntil=Number(token.split('.')[1])*1000;
+  if(!Number.isFinite(validUntil)||validUntil<=Date.now())return clearAndReload('Session expired. Please sign in again.');
+  gate('Loading the latest verified snapshot…');
+  expiry=setTimeout(()=>clearAndReload('Session expired. Please sign in again.'),Math.min(14400000,validUntil-Date.now()));
+  await refresh()
+ }catch{gate('Allow tab storage and reload to sign in.',true)}
+}
+function resume(){if(!data||document.hidden)return;if(!getToken()||Date.now()>=validUntil)clearAndReload('Please sign in again.');else if(Date.now()-lastRead>180000)refresh()}
+document.addEventListener('visibilitychange',resume);setInterval(resume,60000);
+window.addEventListener('pagehide',()=>{if(data)topNode.hidden=true});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+start();
+})();
+</script>
+</body>
+</html>
