@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFB+sx9WPgP69rfU+sv+QKt4WfmDcWbWQIOWQJJvZYA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ibM15wPr3TuyF69FsiAAI5Ojt3oq0IBChB14HL7dJUw=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{
  color-scheme:light;
@@ -381,7 +381,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <linearGradient id="grad" x2="1" y2=".4"><stop stop-color="#7365fe"/><stop offset=".6" stop-color="#c7baff"/><stop offset="1" stop-color="#8ae6e2"/></linearGradient></defs>
 <rect width="380" height="155" fill="url(#dots)"/><g id="ribbons"></g></svg></div>
 <h1>Paper desk</h1>
-<p>Follow your SPY pilot, see why it traded and compare it with buying and holding.</p>
+<p>Review your paper trades, see the SPY trend signal and compare the pilot with buying and holding SPY.</p>
 <div id="loginBtn" hidden></div>
 <div id="loginMessage" role="status">Preparing secure sign-in…</div>
 <button id="retryLogin" type="button" hidden>Reload sign-in</button>
@@ -461,9 +461,58 @@ for(let i=0;i<24;i++){
 }
 const overdue=()=>!!data.health.fresh_until&&!(Date.now()<Date.parse(data.health.fresh_until));
 const stale=()=>offline||data.health.stale||overdue();
+const execution=()=>data.pilot.execution==='SPYM'?'SPYM':'SPY';
+const successor=()=>execution()==='SPYM';
+const buyHold=s=>s.commission_hold===true||s.reason==='commission_hold'||s.state==='commission_hold';
+const pending=s=>['working_order','submitted_pending_reconciliation'].includes(s.state);
+function confirmedShares(order,fills){
+ if(!Array.isArray(fills)||!['filled','partial','cancelled'].includes(order.status))return null;
+ const n=fills.filter(f=>f&&f.date===order.date&&f.side===order.side).reduce((a,f)=>a+f.qty,0);
+ return Number.isSafeInteger(n)&&n>0&&n<=order.qty&&n===order.filled?n:null;
+}
+// A legacy client sees only a blocked, empty pilot. Never infer a ticker from a price.
+function pilotView(outer){
+ const blank=(obj,fields)=>fields.every(k=>obj[k]===null);
+ const invalid={invalid:true,health:{stale:true,issues:[]},status:{},pilot:{}};
+ const p=outer.pilot, s=outer.status, h=outer.health;
+ if(!p||!s||!h||s.live_orders_allowed!==false||outer.version!==1)return invalid;
+ if(!Object.hasOwn(p,'spym_view')){
+  if(['execution','signal','reserve'].some(k=>Object.hasOwn(p,k))||Object.hasOwn(s,'signal_close')||p.max_shares!==3)return invalid;
+  return outer;
+ }
+ const inner=p.spym_view;
+ if(!inner||inner.version!==1||s.state!=='blocked'||h.stale!==true||
+    !blank(outer,['prices','vote','daily','monthly','orders','fills'])||
+    !blank(s,['shares','attempts','qty','limit','close','through'])||
+    inner.generated_at!==outer.generated_at||!num(Date.parse(inner.generated_at))||
+    ['broker_snapshot','market_update'].some(k=>Object.hasOwn(inner,k))||Object.hasOwn(outer,'market_update'))return invalid;
+ const {pilot:ip,status:is,health:ih}=inner;
+ if(!ip||!is||!ih||Object.hasOwn(ip,'spym_view')||ip.execution!=='SPYM'||ip.signal!=='SPY'||
+    ip.max_shares!==24||ip.reserve!==2||!num(ip.capital)||ip.capital<=0||is.live_orders_allowed!==false||
+    (is.execution!=null&&is.execution!=='SPYM')||(is.commission_hold!=null&&typeof is.commission_hold!=='boolean')||
+    typeof ih.stale!=='boolean'||!Array.isArray(ih.issues))return invalid;
+ if(inner.fills!=null&&(!Array.isArray(inner.fills)||inner.fills.some(f=>
+    !f||!Number.isSafeInteger(f.qty)||f.qty<=0||!num(f.price)||f.price<=0||!num(f.fee)||f.fee<0||
+    !['BUY','SELL'].includes(f.side)||!Array.isArray(inner.orders)||!inner.orders.some(o=>
+      f.side===o.side&&f.date===o.date&&confirmedShares(o,inner.fills)!==null))))return invalid;
+ if(!ih.stale){
+  const last=Array.isArray(inner.prices)&&inner.prices.at(-1);
+  const states=['outside_window','commission_hold','submitted_pending_reconciliation','working_order','paused',
+   'armed','completed','rebalance','below_one_share','cash_or_size_limit','await_month_end','no_change',
+   'already_attempted','final_exit','loss_halt','outside_pilot'];
+  if(!last||last.date!==is.through||last.close!==is.close||!num(is.close)||is.close<=0||
+     !num(is.signal_close)||is.signal_close<=0||!inner.vote||!num(is.target)||is.target<0||is.target>1||
+     !Number.isSafeInteger(is.shares)||is.shares<0||is.shares>ip.max_shares||
+     !states.includes(is.state)||typeof is.armed!=='boolean'||(!is.paused&&is.state!=='completed'&&(!is.armed||!num(Date.parse(ih.fresh_until))))||
+     (is.qty!=null&&(!Number.isSafeInteger(is.qty)||Math.abs(is.qty)>ip.max_shares))||
+     (is.qty&&(!num(is.limit)||is.limit<=0))||(buyHold(is)&&is.qty>0))return invalid;
+ }
+ return inner;
+}
 const priceDelay=h=>h.stale===true&&Array.isArray(h.issues)&&h.issues.length===1&&h.issues[0]==='stale_price';
 // A separate closing price can extend the display only. Never modify the pilot's series.
 function verifiedClose(){
+ if(successor())return null;
  const {health:h,status:s,market_update:m,prices}=data;
  if(!m||offline||!priceDelay(h)||!h.fresh_until||overdue()||s.halt||s.paused||!Array.isArray(prices))return null;
  const last=prices.at(-1),dateOK=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&num(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
@@ -512,7 +561,7 @@ function brokerPanel(){
  <dl class="brokerBalances">${figure('Net liquidation',money(b.net_liquidation))}${figure('Total cash',money(b.cash))}</dl>
  <dl class="brokerCounts">${figure('Positions',fmt(b.positions.length))}${figure('Recent fills',fmt(b.fills.length))}${figure('Open orders',fmt(b.open_orders))}</dl>
  </div>
- <small class="brokerNote">Recent fills include only executions returned by Gateway at the last check. The SPY pilot has its own history below.</small>
+ <small class="brokerNote">Recent fills include only executions returned by Gateway at the last check. The pilot tracks its own results separately.</small>
  ${rows('Positions',b.positions,r=>'Quantity '+units(r.quantity))}
  ${rows('Recent fills',b.fills,r=>r.side+' '+units(r.quantity)+' at '+executionPrice(r.price))}
  </section>`;
@@ -534,75 +583,83 @@ function notice(){
  if(m)return `<div class="notice priceDelay" role="status"><strong>Pilot prices through ${day(m.previous_date)}.</strong> The ${day(m.date)} SPY close is for reference only. Pilot values and activity stay hidden until reconciliation.</div>`;
  if(stale())return '<div class="notice" role="alert"><strong>Check needed.</strong> '+(offline?'Refresh failed. Showing the saved snapshot.':overdue()?'The latest scheduled check is overdue.':data.health.issues?.length?'The pilot could not verify all records.':'The latest scheduled check is overdue.')+' Positions and activity may have changed. Last upload '+stamp(data.generated_at)+'.</div>';
  if(st.paused||st.halt)return '<div class="notice">'+(st.halt?'Loss threshold triggered. Further purchases are blocked.':'The pilot is paused. Existing orders may still fill.')+'</div>';
+ if(buyHold(st))return '<div class="notice" role="alert"><strong>Purchases blocked.</strong> Confirmed fees on a buy exceeded the '+money(data.pilot.reserve)+' reserve. Sales remain subject to the usual checks.</div>';
  return '';
 }
 function heading(){
- const {status:s,pilot:p}=data, finished=s.state==='completed',armed=s.armed&&!s.paused&&!s.halt&&!finished&&!stale();
- const label=verifiedClose()?'Pilot delayed':stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':!armed?'Inactive':s.state==='working_order'?'Order open':'Armed';
- const title=page==='overview'?'SPY trend ladder':pages[page];
- return `<div class="split heading"><div><h1>${title}</h1><p>${({overview:broker?'Separate '+money(p.capital).replace(/\.00$/,'')+' pilot · Whole shares':'IBKR paper account · Whole shares',performance:'Paper results vs. buying and holding SPY',activity:'Orders, executions and monthly history',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
+ const {status:s,pilot:p}=data, finished=s.state==='completed',armed=s.armed&&!s.paused&&!s.halt&&!finished&&!stale()&&!buyHold(s)&&!pending(s);
+ const label=verifiedClose()?'Pilot delayed':stale()?'Check needed':finished?'Complete':s.halt?'Halted':s.paused?'Paused':buyHold(s)?'Buy hold':pending(s)?'Order pending':!armed?'Inactive':'Armed';
+ const title=page==='overview'?(successor()?'SPYM paper pilot':'SPY trend ladder'):pages[page];
+ const overview=successor()?'SPY signal · Whole SPYM shares':broker?'Separate '+money(p.capital).replace(/\.00$/,'')+' pilot · Whole shares':'IBKR paper account · Whole shares';
+ return `<div class="split heading"><div><h1>${title}</h1><p>${({overview,performance:execution()+' pilot vs. buying and holding SPY',activity:execution()+' orders, fills and monthly results',rules:'Strategy, risk controls and schedule'})[page]}</p></div>
  <div class="right"><span class="pill ${armed?'ok':finished?'':'warn'}"><i class="dot"></i>${label}</span><span class="meta">Pilot checked ${stamp(s.checked_at)} Israel</span></div></div>`+notice();
 }
 function positions(){
  const {status:s,pilot:p,orders,fills,daily}=data,row=checked(),start=!row&&daily&&orders&&orders.length===0&&s.shares===0&&!stale();
  const value=row?.value??(start?p.capital:null),pnl=num(value)?value-p.capital:null;
- const executions=fills?.length,count=orders?.length;
+ const executions=fills?.length,count=orders?.length,ticker=execution(),verified=!stale()&&num(s.shares);
+ const uncertain=stale()||pending(s)||orders?.some(o=>['unconfirmed','pending'].includes(o.status));
  const label=stale()?'Latest known value':'Pilot value';
  return '<section class="metrics">'+metric(label,money(value),row?'Close · '+day(row.date):start?'Starting balance':'Awaiting close')
- +metric('Net gain / loss',gain(pnl),num(pnl)?sign(pnl)+pct(100*pnl/p.capital)+' since start':'Awaiting valuation',tone(pnl))
- +metric('SPY shares',num(s.shares)?fmt(s.shares):'—',num(s.shares)?s.shares===0?'No SPY position':'At last pilot check':'Position unverified')
- +metric('Trade fills',stale()&&executions===0?'—':executions??'—',!num(count)||stale()&&count===0?'Activity unverified':count===0?'No orders sent':count+' order'+(count===1?'':'s')+' submitted')+'</section>';
+ +metric(ticker+' pilot P&L',gain(pnl),num(pnl)?sign(pnl)+pct(100*pnl/p.capital)+' since start':'Awaiting valuation',tone(pnl))
+ +metric(ticker+' shares',verified?fmt(s.shares):'—',verified?(successor()?'Limit · '+p.max_shares+' shares':s.shares===0?'No SPY position':'At last pilot check'):'Position unverified')
+ +metric('Trade fills',uncertain&&executions===0?'—':executions??'—',!num(count)||stale()?'Activity unverified':uncertain?'Awaiting confirmation':count===0?'No orders sent':count+' order'+(count===1?'':'s')+' recorded')+'</section>';
 }
 function assessment(){
  const {status:s,pilot:p,health:h}=data;
- if(stale())return panel('SPY pilot',`<div class="big">Awaiting reconciliation</div><p>Pilot balances, positions and trading decisions need a verified pilot check.</p><div class="callout">${icon('clock')}<div><small>Next scheduled pilot check</small><strong>${h.next_check&&!overdue()?stamp(h.next_check)+' Israel':'Check schedule'}</strong></div></div>`,'decision pending');
+ const ticker=execution();
+ if(stale())return panel(ticker+' pilot',`<div class="big">Awaiting reconciliation</div><p>Pilot positions and trading decisions need a verified check. Any historical values are dated at their last close.</p><div class="callout">${icon('clock')}<div><small>Next scheduled pilot check</small><strong>${h.next_check&&!overdue()?stamp(h.next_check)+' Israel':'Check schedule'}</strong></div></div>`,'decision pending');
  const v=checked()?.value??p.capital,target=num(s.target)?s.target*Math.min(v,p.capital):null;
  const held=s.shares,low=held===0&&target>0&&target<s.close;
  let t='Waiting for a check',d='A verified reading is needed before the strategy can act.';
  if(s.paused||s.halt){t=s.halt?'Loss limit triggered':'Orders paused';d=s.halt?'The pilot will seek an exit in the next eligible window. It cannot guarantee an exit price.':'Reconciliation can continue. No new orders will be sent.'}
  else if(s.state==='completed'){t='Pilot complete';d='The paper trading window has ended.'}
- else if(['working_order','submitted_pending_reconciliation'].includes(s.state)){t='Order pending';d='An order was sent. The order history updates when IBKR reports a fill or cancellation.'}
- else if(low){t='Staying in cash';d=`The target is <strong>${money(target)}</strong>. One SPY share cost <strong>${money(s.close)}</strong> at the last close, ${money(s.close-target)} above the target.`}
- else if(s.qty&&s.limit){t=(s.qty>0?'Buy ':'Sell ')+Math.abs(s.qty)+' SPY';d='Projected day limit of '+money(s.limit)+' per share. A projection does not confirm a fill.'}
- else if(num(held)){t=held?'Holding '+held+' SPY':'Staying in cash';d=s.reason==='await_month_end'?'No change until the next monthly review.':s.target===0?'None of the three trend periods was positive. The strategy targets cash.':'The latest check produced no new order. The next eligible check will use the verified close.'}
- return `<section class="card decision"><div class="split"><h2>Trading decision</h2><button class="textBtn" data-page="activity">Activity</button></div>
- <div class="big">${t}</div><p>${d}</p><div class="alloc"><div class="split"><span>SPY target</span><strong>${num(s.target)?pct(s.target*100):'—'}</strong></div><div class="track"><i style="width:${(s.target||0)*100}%"></i></div>
- <div class="split"><small>${money(target)} SPY</small><small>${num(target)?money(v-target):'—'} cash</small></div></div>
- <div class="callout">${icon('clock')}<div><small>Next eligible order check</small><strong>${h.next_window?stamp(h.next_window)+' Israel':'None scheduled'}</strong></div></div></section>`;
+ else if(pending(s)){t='Order pending';d='An order was sent. The order history updates when IBKR reports a fill or cancellation.'}
+ else if(buyHold(s)&&!(s.qty<0)){t='Purchases blocked';d='The commission hold remains in effect. The pilot can still reduce its position after all checks pass.'}
+ else if(s.qty&&s.limit){t=(s.qty>0?'Buy ':'Sell ')+Math.abs(s.qty)+' '+ticker;d='Projected day limit of '+money(s.limit)+' per share. The pilot will recheck eligibility before submitting an order.'}
+ else if(low){t='Staying in cash';d=`The target is <strong>${money(target)}</strong>. One ${ticker} share cost <strong>${money(s.close)}</strong> at the last close, ${money(s.close-target)} above the target.`}
+ else if(num(held)){t=held?'Holding '+held+' '+ticker:'Staying in cash';d=s.reason==='await_month_end'?'No change until the next monthly review.':s.reason==='cash_or_size_limit'?'Cash or size limits prevented a purchase.':s.target===0?'None of the three trend periods was positive. The strategy targets cash.':'The latest check produced no new order. The next eligible check will use the verified close.'}
+ return `<section class="card decision"><div class="split"><h2>${s.qty&&s.limit&&s.state==='outside_window'?'Projected order':'Trading decision'}</h2><button class="textBtn" data-page="activity">Activity</button></div>
+ <div class="big">${t}</div><p>${d}</p><div class="alloc"><div class="split"><span>${ticker} target</span><strong>${num(s.target)?pct(s.target*100):'—'}</strong></div><div class="track"><i style="width:${(s.target||0)*100}%"></i></div>
+ <div class="split"><small>${money(target)} ${ticker}</small><small>${num(target)?money(v-target):'—'} cash</small></div></div>
+ ${successor()?`<small>Target before whole-share rounding, the ${p.max_shares}-share cap and the ${money(p.reserve)} fee reserve.</small>`:''}
+ <div class="callout">${icon('clock')}<div><small>Scheduled order review</small><strong>${h.next_window?stamp(h.next_window)+' Israel':'None scheduled'}</strong></div></div></section>`;
 }
 function signal(){
  const v=data.vote;
  if(!v)return panel('Trend signal',empty('Signal unavailable','Waiting for a verified month-end close.'));
  return `<section class="card"><div class="split"><h2>Trend signal</h2><span class="pill">${v.positive} of 3 positive</span></div><p class="sub">SPY total returns through ${day(v.month_end,true)}</p>
  <div class="signals">${[3,6,12].map(n=>{const val=v.returns_pct[n];return `<div class="signal"><small>${n} months</small><b class="${tone(val)}">${sign(val)+pct(val)}</b><span class="pill ${val>0?'ok':''}">${val>0?'1 vote':'0 votes'}</span></div>`}).join('')}</div>
- <p class="note">Each positive period adds one third to the target. The next review uses the ${day(v.next_month_end,true)} close.</p></section>`;
+ ${successor()?kv('SPY close · '+day(data.status.through),money(data.status.signal_close)):''}
+ <p class="note">Each positive period adds one third to the ${execution()} target. The next review uses the ${day(v.next_month_end,true)} close.</p></section>`;
 }
 function schedule(){
  const n=data.health.next_check;
  return panel('Scheduled checks',`<p class="sub">US trading days · Israel time</p><div class="checks">${[['09:20','Refresh closing data'],['09:45','Verify account and signal'],['16:15','Evaluate paper order'],['17:15','Check fills and fees'],['23:35','Reconcile positions']].map(([time,text])=>`<div class="check ${n&&clock(n)===time?'next':''}"><b>${time}</b><i></i><span>${text}</span></div>`).join('')}</div><hr class="divider"><small>Next pilot check · ${stamp(n)}</small>`);
 }
 function prices(){
- if(!data.prices?.length)return panel('SPY price',empty('No verified data','Waiting for a market close.'));
+ const ticker=execution();
+ if(!data.prices?.length)return panel(ticker+' price',empty('No verified data','Waiting for a market close.'));
  const m=verifiedClose(),series=m?[...data.prices,{date:m.date,close:m.close}]:data.prices;
  const end=series.at(-1),cut=new Date(end.date+'T00:00:00Z');cut.setUTCMonth(cut.getUTCMonth()-({'1M':1,'3M':3,'6M':6,'1Y':12})[period]);
  const points=series.filter(p=>p.date>=cut.toISOString().slice(0,10)),ch=100*(end.close/points[0].close-1);
  const delta=m?100*(m.close/m.previous_close-1):ch;
- chartState={points,extension:!!m,series:[['close','SPY','var(--plot-main)']],id:'price'};
- return `<section class="card chartCard"><div class="chartTools"><h2 class="label">${m?"SPY close · "+day(m.date,true):"SPY closing price"}</h2>${segments('period',['1M','3M','6M','1Y'],period)}</div>
+ chartState={points,extension:!!m,series:[['close',ticker,'var(--plot-main)']],id:'price'};
+ return `<section class="card chartCard"><div class="chartTools"><h2 class="label">${m?"SPY close · "+day(m.date,true):ticker+" closing price"}</h2>${segments('period',['1M','3M','6M','1Y'],period)}</div>
  <div class="row wraprow"><strong class="price">${money(end.close)}</strong><span class="change ${tone(delta)}">${sign(delta)+pct(delta)} · ${m?'vs '+day(m.previous_date):period}</span></div>
  ${m?`<div class="legend"><span><i></i>Pilot history</span><span class="marketKey">Separate close</span><span>${period} change ${sign(ch)+pct(ch)}</span></div>`:''}
- <div class="chartBox" tabindex="0" id="plot" role="img" aria-label="SPY closing prices from ${day(points[0].date)} to ${day(end.date)}. ${m?'Latest point is separate from the pilot. ':''}Use arrow keys to read values."></div>
+ <div class="chartBox" tabindex="0" id="plot" role="img" aria-label="${ticker} closing prices from ${day(points[0].date)} to ${day(end.date)}. ${m?'Latest point is separate from the pilot. ':''}Use arrow keys to read values."></div>
  ${m?`<small>Market close verified ${stamp(m.verified_at)} Israel</small>`:`<div class="split"><small>Close · ${day(end.date,true)}</small><small>Market price only</small></div>`}</section>`;
 }
 function comparison(){
  const r=checked(),d=data.daily,p=data.pilot;
  if(!r)return `<div class="grid">${panel('Portfolio comparison',empty(d?'Waiting for the first closing value':'Values unavailable',d?'Both portfolios start with '+money(p.capital)+' on '+day(p.first,true)+'. The first comparison will appear after the next verified close.':'There is no reliable closing history in this snapshot.','performance'))}${risk()}</div>`;
- chartState={points:d,series:[['value','Pilot','var(--plot-main)'],['hold_value','SPY hold','var(--plot-hold)']],id:'returns'};
- return `<div class="metrics">${metric('Paper pilot',money(r.value),gain(r.pilot_gain_usd)+' net')}${metric('SPY buy & hold',money(r.hold_value),gain(r.hold_gain_usd)+' net')}${metric('Pilot minus hold',gain(r.vs_hold_usd),'Same dates',tone(r.vs_hold_usd))}${metric('Drawdown',money(r.drawdown_usd),'Below closing peak')}</div>
+ chartState={points:d,series:[['value',execution()+' pilot','var(--plot-main)'],['hold_value','SPY hold','var(--plot-hold)']],id:'returns'};
+ return `<div class="metrics">${metric(execution()+' pilot',money(r.value),gain(r.pilot_gain_usd)+' net')}${metric('SPY buy & hold',money(r.hold_value),gain(r.hold_gain_usd)+' net')}${metric('Pilot minus hold',gain(r.vs_hold_usd),'Same dates',tone(r.vs_hold_usd))}${metric('Drawdown',money(r.drawdown_usd),'Below closing peak')}</div>
  <div class="grid"><section class="card chartCard"><div class="split"><h2>Portfolio values</h2><span class="meta">USD</span></div>
- <div class="legend"><span><i></i>Paper pilot</span><span><i class="holdLine"></i>SPY buy & hold</span></div><div id="plot" class="chartBox" role="img" tabindex="0" aria-label="Portfolio values. Use arrow keys to read daily balances."></div>
+ <div class="legend"><span><i></i>${execution()} pilot</span><span><i class="holdLine"></i>SPY buy &amp; hold</span></div><div id="plot" class="chartBox" role="img" tabindex="0" aria-label="Portfolio values. Use arrow keys to read daily balances."></div>
  <small>${day(d[0].date,true)} – ${day(r.date,true)} · Estimated exit costs included</small></section>${risk()}
- ${panel('Cash and costs',kv('Cash, including unsettled amounts',money(r.cash))+kv('Dividends accrued',money(r.dividends))+kv('Paper commissions',money(r.fees))+kv('Shares at close',r.shares))}${panel('How to read this',`<p class="sub">Both portfolios start with ${money(p.capital)}. The pilot uses reported paper fills. The comparison simulates buying and holding whole SPY shares with fixed commissions and 0.05% slippage per side.</p>`)}
+ ${panel('Cash and costs',kv('Cash, including unsettled amounts',money(r.cash))+kv('Dividends accrued',money(r.dividends))+kv('Paper commissions',money(r.fees))+kv(execution()+' shares at close',esc(r.shares)))}${panel('How to read this',`<p class="sub">Both portfolios start with ${money(p.capital)}. Pilot gains use reported ${execution()} paper fills, commissions and dividends. The account panel covers the whole IBKR paper account. The comparison simulates buying and holding whole SPY shares with fixed commissions and 0.05% slippage per side.</p>`)}
  <div class="full">${tableView('Monthly')}</div></div>`;
 }
 function risk(){
@@ -611,27 +668,28 @@ function risk(){
 }
 function tableView(view){
  const opts={
- Orders:[data.orders,['Date','Side','Shares','Limit','Filled','Status'],r=>[day(r.date,true),r.side,r.qty,money(r.limit),r.filled,r.status],'No orders sent','A check can pass without a trade. Any submitted paper order will appear here, including partial fills and cancellations.'],
+ Orders:[data.orders,['Date','Side','Shares','Limit','Filled','Status'],r=>[day(r.date,true),r.side,r.qty,money(r.limit),confirmedShares(r,data.fills),r.status],'No orders sent','A check can pass without a trade. Confirmed executions appear in Fills.'],
  Fills:[data.fills,['Date','Side','Shares','Fill price','Fee'],r=>[day(r.date,true),r.side,r.qty,money(r.price),money(r.fee)],'No confirmed fills','Only executions confirmed by the paper broker appear here. An order alone is not a trade.'],
- Monthly:[data.monthly,['Through','Pilot change','Hold change','Difference','Fees','Dividends'],r=>[day(r.last_close,true),gain(r.pilot_change_usd),gain(r.hold_change_usd),gain(r.vs_hold_change_usd),money(r.fees_usd),money(r.dividends_usd)],'No monthly results yet','Monthly results begin with the first verified closing balance. Partial months include only recorded sessions.']};
+ Monthly:[data.monthly,['Through',execution()+' pilot','SPY hold','Difference','Fees','Dividends'],r=>[day(r.last_close,true),gain(r.pilot_change_usd),gain(r.hold_change_usd),gain(r.vs_hold_change_usd),money(r.fees_usd),money(r.dividends_usd)],'No monthly results yet','Monthly results begin with the first verified closing balance. Partial months include only recorded sessions.']};
  const [rows,heads,cells,title,description]=opts[view],unknown=!rows||(!rows.length&&stale());
  const body=unknown?empty('History unavailable','A current verified record is needed. Try refreshing later.'):!rows.length?empty(title,description,view==='Fills'?'activity':'layers'):`<div class="tableWrap"><table><thead><tr>${heads.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.slice().reverse().map(r=>'<tr>'+cells(r).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
- return `<section class="card"><div class="split blockHead activityHead"><h2>${page==='activity'?'Trading history':'Monthly changes'}</h2>${page==='activity'?segments('activity',Object.keys(opts),activity):''}</div>${body}</section>`;
+ return `<section class="card"><div class="split blockHead activityHead"><h2>${page==='activity'?(view==='Monthly'?'Monthly changes':execution()+' '+view.toLowerCase()):'Monthly changes'}</h2>${page==='activity'?segments('activity',Object.keys(opts),activity):''}</div>${body}</section>`;
 }
 function activityView(){
  const {status:s,health:h}=data;
- return `<div class="stack">${tableView(activity)}<div class="grid">${panel('Last verified check',kv('Pilot state',esc(s.state?.replaceAll('_',' ')))+kv('Price through',day(s.through,true))+kv('Last dashboard upload',stamp(data.generated_at))+kv('Current shares',s.shares??'—')+kv('Next eligible check',stamp(h.next_window))+(h.issues.length?kv('Needs review',h.issues.map(x=>esc(x.replaceAll('_',' '))).join(', ')):'')+'<p class="note">The dashboard reads saved results. Refreshing this view does not send an order or contact IBKR.</p>')}${schedule()}</div></div>`;
+ return `<div class="stack">${tableView(activity)}<div class="grid">${panel('Last pilot check',kv('Pilot state',esc(s.state?.replaceAll('_',' ')))+kv(execution()+' price through',day(s.through,true))+kv('Last dashboard upload',stamp(data.generated_at))+kv(execution()+' shares',stale()?'—':esc(s.shares))+kv('Scheduled review',stamp(h.next_window))+(h.issues.length?kv('Needs review',h.issues.map(x=>esc(x.replaceAll('_',' '))).join(', ')):'')+'<p class="note">The dashboard reads saved results. Refreshing this view does not send an order or contact IBKR.</p>')}${schedule()}</div></div>`;
 }
 function rules(){
  const p=data.pilot;
  const questions=[
  ['When does the pilot trade?','A trading decision is possible only on a US exchange session from 09:10 to just before 09:25 New York time. The Mac is scheduled to check at 16:15 Israel time during this pilot. It never makes up a missed opening.'],
- ['How are the shares chosen?','Each positive SPY total return over 3, 6 and 12 months contributes one third of the target. At launch and monthly reviews, changes round toward zero whole shares. A full or zero target is checked daily. Buys must fit settled cash and a $2 fee reserve.'],
- ['What happens after an order?','Regular-hours DAY limit orders can fill in part, fill later, or expire. The buy limit is at most 102% of the prior close. The sell limit is at least 98%. Uncertain order status blocks further submissions until reconciled.'],
+ ['How are the shares chosen?',`SPY provides the trend signal and the buy-and-hold benchmark. The pilot places paper orders for ${execution()}. Each positive SPY total return over 3, 6 and 12 months adds one third to the target. The pilot rounds toward zero whole shares and checks full or zero targets daily. Purchases must fit settled cash and leave ${money(p.reserve??2)} for fees.`],
+ ['What happens after an order?','Regular-hours DAY limit orders can fill in part, fill later, or expire. The buy limit is at most 102% of the prior '+execution()+' close. The sell limit is at least 98%. Uncertain order status blocks further submissions until reconciled.'],
+ ...(successor()?[['What triggers a commission hold?',`If combined commissions on a single buy exceed ${money(p.reserve)}, the pilot blocks further purchases. This hold stays in effect across checks. Sales still require the usual checks.`]]:[]),
  ['How current is this dashboard?','The Mac is scheduled to check the paper account through IB Gateway every 15 minutes. While open, the dashboard checks for saved updates automatically. Refreshing this page only retrieves the latest saved results. Account figures disappear when the check is 24 hours old. The pilot itself checks only at its scheduled times. Closing results use the next verified data refresh. Google sign-in and the last Cloudflare snapshot remain available while the Mac sleeps. New checks and fresh data require the Mac to be online.'],
- ['What does this measure?','This pilot tests execution in a simulator. Gains are changes in account value, not monthly payouts. The comparison excludes taxes, currency conversion, interest and withdrawals. Two months of paper results cannot establish dependable income.']
+ ['What does this measure?','This pilot tests execution in a simulator. Gains measure the change in the pilot’s closing value. The comparison excludes taxes, currency conversion, interest and withdrawals. Two months of paper results cannot establish dependable income.']
  ];
- return `<div class="grid"><div class="stack">${panel('How it works',questions.map(([q,a],i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join(''))}${signal()}</div><div class="stack">${panel('Pilot limits',kv('Simulated capital',money(p.capital))+kv('First session',day(p.first,true))+kv('Exit only from',day(p.exit_from,true))+kv('Final session',day(p.last,true))+kv('Maximum shares',p.max_shares)+kv('Live trading','Disabled'))}${risk()}${schedule()}</div></div>`;
+ return `<div class="grid"><div class="stack">${panel('How it works',questions.map(([q,a],i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join(''))}${signal()}</div><div class="stack">${panel('Pilot limits',kv('Simulated capital',money(p.capital))+kv('First session',day(p.first,true))+kv('Exit only from',day(p.exit_from,true))+kv('Final session',day(p.last,true))+kv('Signal and benchmark','SPY')+kv('Paper orders',execution())+kv('Maximum '+execution()+' shares',p.max_shares)+kv('Fee reserve',money(p.reserve??2))+kv('Live trading','Disabled'))}${risk()}${schedule()}</div></div>`;
 }
 function draw(){
  const box=$('plot');if(!box||!chartState)return;
@@ -678,7 +736,7 @@ function render(){
  chartState=null;
  $('nav').innerHTML=Object.entries(pages).map(([id,t])=>`<button data-page="${id}" ${page===id?'aria-current="page"':''}>${icon(id)}${t}</button>`).join('');
  const screens={overview:()=>(verifiedClose()?'':positions())+'<div class="grid">'+prices()+assessment()+signal()+schedule()+'</div>',performance:comparison,activity:activityView,rules};
- $('content').innerHTML=(page==='overview'?brokerPanel():'')+heading()+screens[page]();
+ $('content').innerHTML=(page==='overview'?brokerPanel():'')+(data.invalid?panel('Pilot unavailable',empty('Unverified snapshot','The pilot details could not be verified. Refresh to check again.')):heading()+screens[page]());
  draw();
 }
 $('desk').addEventListener('click',e=>{
@@ -812,9 +870,10 @@ async function refresh(manual=false){
   if(next.version!==1||next.status?.live_orders_allowed!==false)throw Error();
   const {broker_snapshot:account,...pilot}=next;
   broker=brokerRead(account,Date.now());
-  data=priceDelay(pilot.health)?{...pilot,status:{...pilot.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:pilot;
+  const selected=pilotView(pilot);
+  data=priceDelay(selected.health)?{...selected,status:{...selected.status,shares:null,attempts:null,armed:null,qty:null,limit:null},daily:null,monthly:null,fills:null,orders:null}:selected;
   watchExpiry();offline=false;lastLoad=Date.now();$('gate').hidden=true;$('desk').hidden=false;render();
-  if(manual)toast(broker&&page==='overview'?'Last Gateway check · '+stamp(broker.item.as_of)+' Israel':'Pilot snapshot · '+stamp(data.generated_at));
+  if(manual)toast(data.invalid?'Pilot unavailable':broker&&page==='overview'?'Last Gateway check · '+stamp(broker.item.as_of)+' Israel':'Pilot snapshot · '+stamp(data.generated_at));
  }catch(e){
   if(before!==generation)return;
   if(e.status===401||e.status===403){drop('session');await signIn('Your session ended. Please sign in again.')}
