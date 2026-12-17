@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#ffffff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7ZPYychZ3vrT3eXTKBvEXRNG81LUTqdlIQmsc6OXUHc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZYiUd/IL1nuUBKVqFp7sNSFGmSqj8PVg+M9xGtXA8+I=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://tmd-paperdesk.pages.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src data: https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Paper desk · Too Much Data</title>
 <style>:root{
  color-scheme:light;
@@ -443,6 +443,13 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
  .sgTarget strong{font-size:1.45rem}
  .sgTarget strong small{font-size:.83rem}
 }
+
+.sgPayout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;border-top:1px solid #ffffff30;padding-top:12px;margin-top:8px;color:#d4d5fa;font-size:.9rem}
+.sgPayout small{width:100%}
+.sgPayout strong{color:white;margin-left:3px}
+.sgGoal .pill{align-self:flex-start;margin-top:12px;white-space:normal}
+.sgGoal .sub,.sgHist .sub{line-height:1.45}
+@media(max-width:380px){.sgPayout{font-size:.8rem}}
 </style>
 </head>
 <body>
@@ -857,18 +864,37 @@ function sgValid(x){
  ok(close(total(x.buys,'cost'),x.cost_basis)&&close(total(x.months,'deposit'),x.contributed)&&close(total(x.months,'fees'),x.fees)&&close(total(x.months,'slippage'),x.slippage)&&close(total(x.months,'income'),x.estimated_income));
  ok(x.months.every((r,i)=>r.deposit===x.monthly_deposit&&r.shares===r.bought+(x.months[i-1]?.shares||0)&&close(r.pnl,r.equity-(x.months[i-1]?.equity||0)-r.deposit)));
  ok(last&&last.month===x.month&&last.shares===x.shares&&close(last.equity,x.equity)&&close(last.income,x.month_income)&&close(last.pnl,x.month_pnl));
+ const z=x.issuer;
+ if(z===null)ok(!x.distributions.length);
+ else if(z!==undefined){
+  const date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&num(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  ok(z.source==='iShares'&&iso(z.checked_at)&&z.checked_at.endsWith('Z')&&Date.parse(z.checked_at)<=Date.now()+60000&&date(z.through)&&['verified','pending','held'].includes(z.status));
+  ok(costs(z,['paid','pending'])&&Array.isArray(z.payments)&&z.payments.length===x.distributions.length);
+  const parts=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/New_York'}).formatToParts(new Date(x.checked_at));
+  const ny=['year','month','day'].map(k=>parts.find(v=>v.type===k).value).join('-');
+  let paid=0,pending=0;
+  z.payments.forEach((p,i)=>{
+   const a=x.distributions[i];
+   ok(date(p.date)&&date(p.pay_date)&&p.date===a.date&&p.date<=z.through&&p.pay_date>=p.date&&p.amount===a.amount&&p.paid===(p.pay_date<=ny));
+   if(p.paid)paid+=p.amount;else pending+=p.amount;
+  });
+  ok(close(paid,z.paid)&&close(pending,z.pending)&&close(paid+pending,x.estimated_income));
+  ok(close(total(x.distributions.filter(d=>d.date.startsWith(x.month+'-')),'amount'),x.month_income));
+ }
  return x;
 }
 function sgTimeline(x){
- const mode=sgMode;
+ const mode=sgMode,z=x.issuer;
  const group=mode==='Months'?x.months:mode==='Buys'?x.buys:x.distributions;
- const desc=mode==='Months'?'Newest first. Each month excludes deposits from P&L.':mode==='Buys'?'Simulated fills include slippage. Fees are shown separately.':'Estimated on the ex-date using shares already held. Payment dates may differ.';
- const none=mode==='Months'?'No monthly records yet.':mode==='Buys'?'No simulated purchases yet.':'No distribution estimates yet.';
+ const desc=mode==='Months'?'Newest first. Each month excludes deposits from P&L.':mode==='Buys'?'Simulated fills include slippage. Fees are shown separately.':z?'Simulated income uses shares held before each ex-date. Paid status follows the payable date. Latest iShares ex-date '+day(z.through,true)+' · Checked '+sgDate(z.checked_at)+' Israel.':'Estimated on the ex-date using shares already held. Payment dates may differ.';
+ const none=mode==='Months'?'No monthly records yet.':mode==='Buys'?'No simulated purchases yet.':z?'No income recorded yet.':'No distribution estimates yet.';
  const entry=(date,title,detail,body)=>`<details><summary><span>${date}</span><span>${title}</span><strong>${detail}</strong>${icon('down')}</summary><div class="sgDetail">${body}</div></details>`;
- let rows=[...group].reverse().map(r=>{
+ let rows=[...group].reverse().map((r,i)=>{
   if(mode==='Months')return entry(sgMonth(r.month),'Net P&L',`<span class="${tone(r.pnl)}">${gain(r.pnl)}</span>`,
-   kv('Deposit',money(r.deposit))+kv('Shares bought',fmt(r.bought))+kv('Shares held',fmt(r.shares))+kv('Estimated income',money(r.income))+kv('Fees',money(r.fees))+kv('Slippage',money(r.slippage))+kv('Equity',money(r.equity)));
+   kv('Deposit',money(r.deposit))+kv('Shares bought',fmt(r.bought))+kv('Shares held',fmt(r.shares))+kv(z?'Declared income':'Estimated income',money(r.income))+kv('Fees',money(r.fees))+kv('Slippage',money(r.slippage))+kv('Equity',money(r.equity)));
   if(mode==='Buys')return entry(sgDate(r.at),fmt(r.shares)+' sh.',money(r.cost),kv('Market price',sgPrice(r.price))+kv('Simulated fill',sgPrice(r.fill_price))+kv('Fee',sgPrice(r.fee)));
+  const p=z?.payments[group.length-1-i];
+  if(p)return entry(day(r.date,true),p.paid?'Paid':'Pending',money(r.amount),kv('Ex-date',day(p.date,true))+kv('Payable date',day(p.pay_date,true))+kv('Eligible shares',fmt(r.shares))+kv('Per share',sgPrice(r.per_share))+kv('Simulated income',sgPrice(r.amount)));
   return entry(day(r.date,true),fmt(r.shares)+' sh.',money(r.amount),kv('Per share',sgPrice(r.per_share))+kv('Estimated income',sgPrice(r.amount)));
  }).join('');
  return `<section class="card sgHist"><div class="split wraprow"><h2>History</h2>${segments('records',['Months','Buys','Income'],mode)}</div><p class="sub">${desc}</p>${rows||'<p class="sgEmpty">'+none+'</p>'}</section>`;
@@ -876,29 +902,32 @@ function sgTimeline(x){
 function sgView(){
  const s=sgCache.get(data),x=s?.item,waiting=x?.status==='waiting';
  const old=x&&(navigator.onLine===false||Date.now()-Date.parse(x.checked_at)>sgTTL);
- const held=x?.feed_status==='held',pending=x?.feed_status==='pending'||waiting;
+ const z=x?.issuer,wait=z?.status==='pending',hold=z===null||z?.status==='held';
+ const held=x?.feed_status==='held'||wait||hold,pending=x?.feed_status==='pending'||waiting;
  const label=!x?(s?.error?'Unavailable':'Loading…'):held?'Update held':old?'Stale snapshot':pending?'Awaiting price':x.market_open?'Market open':'Market closed';
  const head=`<div class="sgHead"><div class="row wraprow"><h1>SGOV Treasury bills</h1><span class="pill ${old||held||s?.error?'warn':pending||!x?'':'ok'}" role="status"><i class="dot"></i>${label}</span></div><p>Isolated simulation · $2,000 per month · No IBKR orders</p></div>`;
  if(!x)return head+panel('SGOV simulation',empty(s?.error?'No verified snapshot':'Checking SGOV',s?.error?'SGOV data is unavailable. Refresh to check again.':'Loading the latest simulation records.','clock'));
  const notice=held?'The latest update was held. Values reflect the last recorded simulation.':old?'The feed check is overdue or this browser is offline. Values may have changed.':waiting?(x.price===null?'Waiting for the first verified price. Deposits stay in simulated cash until a purchase.':'The first simulated purchase needs a verified market-hours price. Deposits remain in cash.'):pending?'A new price is pending. Values use the previous dated price.':'';
  const amount=x.month_income,percent=100*amount/x.target,left=x.target-amount;
+ const payout=z?`<div class="sgPayout"><small>Simulated income · All months</small><span>Paid <strong>${money(z.paid)}</strong></span><span>Pending <strong>${money(z.pending)}</strong></span></div>`:'';
  const net=`<section class="card chartCard sgEquity"><div class="sgWave" aria-hidden="true"></div>
  <h2>Simulated equity</h2><strong class="sgTotal">${money(x.equity)}</strong>
  <div class="sgDelta"><b class="${tone(x.pnl)}">${gain(x.pnl)}</b> Net P&amp;L excluding deposits</div>
  <div class="sgMix" aria-hidden="true">${[x.market_value,x.cash,x.estimated_income].map(v=>`<i style="flex:${v}"></i>`).join('')}</div>
- <div class="sgSlices">${[['SGOV value',x.market_value],['Cash',x.cash],['Est. income',x.estimated_income]].map(([k,v])=>`<div><small>${k}</small><strong>${money(v)}</strong></div>`).join('')}</div>
- <div class="split sgDeposited"><span>Deposited to date</span><b>${money(x.contributed)}</b></div></section>`;
+ <div class="sgSlices">${[['SGOV value',x.market_value],['Cash',x.cash],[z?'Income':'Est. income',x.estimated_income]].map(([k,v])=>`<div><small>${k}</small><strong>${money(v)}</strong></div>`).join('')}</div>
+ <div class="split sgDeposited"><span>Deposited to date</span><b>${money(x.contributed)}</b></div>${payout}</section>`;
  const goal=`<section class="card sgGoal"><div class="split"><h2>Monthly income</h2><small>${sgMonth(x.month)}</small></div>
+ ${wait||hold?`<span class="pill warn" role="status"><i class="dot"></i>${wait?'Awaiting iShares amount':'iShares verification held'}</span>`:''}
  <div class="sgTarget"><div class="sgRing" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${Math.min(percent,100)} 100"/></svg><b>${percent>999?'999+':fmt(percent,{maximumFractionDigits:1})}%</b></div>
- <div><small>Estimated on ex-dates</small><strong>${money(amount)} <small>of $50</small></strong><span>${left>0?money(left)+' to target':'Target reached'}</span></div></div>
+ <div><small>${z?'Declared by iShares · Ex-date':'Estimated on ex-dates'}</small><strong>${money(amount)} <small>of $50</small></strong><span>${left>0?money(left)+' to target':'Target reached'}</span></div></div>
  ${kv('Monthly net P&L',`<span class="${tone(x.month_pnl)}">${gain(x.month_pnl)}</span>`)}
- <p class="sub">Income is estimated separately from cash. The $50 target is not guaranteed.</p></section>`;
+ <p class="sub">${z?'Income counts on the ex-date. Paid and pending amounts stay separate from cash.':'Income is estimated separately from cash.'} The $50 target is not guaranteed.</p></section>`;
  const price=x.price===null?'No price yet':sgPrice(x.price);
  const origin=x.price===null?'Waiting for data':'Yahoo Finance · '+sgDate(x.price_at);
  const position=panel('SGOV position',`<div class="split sgMark"><strong>${price}</strong><span class="pill">${fmt(x.shares)} whole ${x.shares===1?'share':'shares'}</span></div>
  <p class="sub">${origin}</p>`+kv('Position value',money(x.market_value))+kv('Average cost',sgPrice(x.average_cost))+kv('Cost basis',money(x.cost_basis))+kv('Total fees',money(x.fees))+kv('Total slippage',money(x.slippage)),'sgPosition');
  const status=`<div class="sgTimes">${icon('clock')}<span>Checked ${sgDate(x.checked_at)} · Israel</span><span>Valuation ${sgDate(x.as_of)}</span></div>`;
- return head+(notice?`<div role="status" class="notice">${notice}</div>`:'')+status+`<div class="sgGrid">${net}${goal}${position}${sgTimeline(x)}</div><p class="sgFoot">Started ${sgDate(x.started_at)}. All amounts are simulated in USD. Equity includes the SGOV position, unused cash and estimated distributions. Fees and slippage are already included in the cost basis. This simulation never connects to IBKR or changes your paper account.</p>`;
+ return head+(notice?`<div role="status" class="notice">${notice}</div>`:'')+status+`<div class="sgGrid">${net}${goal}${position}${sgTimeline(x)}</div><p class="sgFoot">Started ${sgDate(x.started_at)}. All amounts are simulated in USD. Equity includes the SGOV position, unused cash and ${z?'declared':'estimated'} distributions counted once. Income cannot be withdrawn or spent. Fees and slippage are already included in the cost basis. This simulation never connects to IBKR or changes your paper account.</p>`;
 }
 async function refreshSG(manual=false){
  const current=data,token=get('session'),before=generation;
